@@ -78,6 +78,11 @@ def _fetch_mock(relative: str, max_bytes: int = MAX_ADS_TXT_BYTES) -> FetchResul
                            source="mock-local")
     res = _fetch_url(f"{MOCK_BASE_URL}/{relative}", max_bytes)
     res.source = "mock-github"
+    if not res.ok and res.status_code is None and (MOCK_DIR / relative).exists():
+        # GitHub unreachable (network issue): fall back to the copy in this repo so a demo never breaks
+        path = MOCK_DIR / relative
+        return FetchResult(True, str(path), text=path.read_bytes().decode("utf-8"), status_code=200,
+                           source="mock-local (GitHub unreachable)")
     return res
 
 

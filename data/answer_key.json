@@ -29,7 +29,7 @@
     "domain": "gridironpulse.example",
     "cause": "qps_throttle",
     "date": "2025-12-11",
-    "signature": "Requests sent to DSP Bravo flatten at a cap; other DSPs normal; QPS limit logged."
+    "signature": "Requests sent to DSP Bravo (the biggest buyer) flatten at a cap; other DSPs normal; QPS limit logged."
   },
   {
     "publisher_id": "P05",

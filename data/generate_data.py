@@ -72,7 +72,7 @@ SCENARIOS = {
     "P03": {"cause": "floor_raised", "date": "2025-12-09",
             "signature": "Bids steady; win rate drops; change log shows open-auction floor raised from $2.00 to $4.50."},
     "P04": {"cause": "qps_throttle", "date": "2025-12-11",
-            "signature": "Requests sent to DSP Bravo flatten at a cap; other DSPs normal; QPS limit logged."},
+            "signature": "Requests sent to DSP Bravo (the biggest buyer) flatten at a cap; other DSPs normal; QPS limit logged."},
     "P05": {"cause": "deal_expired", "date": "2025-12-15",
             "signature": "PMP deal with DSP Charlie ends; its impressions go to zero; open auction unchanged."},
     "P06": {"cause": "seasonality", "date": "2026-01-01",
@@ -109,7 +109,7 @@ DEALS = [
 
 CHANGE_LOG = [
     ("2025-12-09", "P03", "floor", "Open-auction floor changed from $2.00 to $4.50 (requested by publisher)"),
-    ("2025-12-11", "P04", "qps_limit", "QPS limit set on DSP Bravo for this publisher: capped at 14 QPS (about 1.2M requests/day)"),
+    ("2025-12-11", "P04", "qps_limit", "QPS limit set on DSP Bravo for this publisher: capped at 6 QPS (about 500K requests/day)"),
     ("2025-12-14", "P07", "block", "DSP Alpha blocked for this publisher (advertiser quality complaint)"),
     ("2025-12-15", "P05", "deal_status", "Deal EZ-D-1003 (DSP Charlie) reached end date and expired"),
     ("2025-12-18", "P08", "floor", "Open-auction floor changed from $2.00 to $4.00 (requested by publisher)"),
@@ -181,10 +181,12 @@ def build():
                 prof = DSP_PROFILE[dsp]
                 sent = ad_requests * 0.92 * rng.normal(1.0, 0.02)
                 if pid == "P04" and dsp == "DSP Bravo" and day >= d("2025-12-11"):
-                    sent = min(sent, 1_200_000)  # flat cap: ~14 QPS
+                    sent = min(sent, 500_000)  # flat cap: ~6 QPS
                     sent *= rng.normal(1.0, 0.003)
 
                 bid_rate = prof["bid_rate"] * demand * rng.normal(1.0, 0.05)
+                if pid == "P04" and dsp == "DSP Bravo":
+                    bid_rate *= 2.5  # DSP Bravo is this sports publisher's biggest buyer
                 # authorization failures: most DSPs filter unauthorized supply
                 if pid in ("P02",) and day >= d("2025-12-12"):
                     bid_rate *= 0.12
