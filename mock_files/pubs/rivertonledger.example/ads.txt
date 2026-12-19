@@ -1,0 +1,10 @@
+# ads.txt for rivertonledger.example
+# Authorized digital sellers
+
+exchangez.example, EZ-10001, DIRECT, ez7f3a9c
+adexchange-north.example, AN-4007, DIRECT, a1b2c3d4
+bidhaus.example, BH-4007, DIRECT
+openline-ssp.example, OL-4007, DIRECT, f00dcafe
+
+contact=adops@rivertonledger.example
+OWNERDOMAIN=rivertonledger.example

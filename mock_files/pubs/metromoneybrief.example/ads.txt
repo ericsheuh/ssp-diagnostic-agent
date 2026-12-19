@@ -1,0 +1,10 @@
+# ads.txt for metromoneybrief.example
+# Authorized digital sellers
+
+exchangez.example, EZ-10007, DIRECT, ez7f3a9c
+adexchange-north.example, AN-4049, DIRECT, a1b2c3d4
+bidhaus.example, BH-4049, DIRECT
+openline-ssp.example, OL-4049, DIRECT, f00dcafe
+
+contact=adops@metromoneybrief.example
+OWNERDOMAIN=metromoneybrief.example

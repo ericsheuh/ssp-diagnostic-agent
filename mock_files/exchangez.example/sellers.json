@@ -1,0 +1,109 @@
+{
+  "contact_email": "supply@exchangez.example",
+  "contact_address": "Exchange Z (fictional SSP for a portfolio demo)",
+  "version": "1.0",
+  "identifiers": [
+    {
+      "name": "TAG-ID",
+      "value": "ez7f3a9c"
+    }
+  ],
+  "sellers": [
+    {
+      "seller_id": "EZ-10001",
+      "name": "Riverton Ledger",
+      "domain": "rivertonledger.example",
+      "seller_type": "PUBLISHER"
+    },
+    {
+      "seller_id": "EZ-10002",
+      "name": "Summit Trail Weekly",
+      "domain": "summittrail.example",
+      "seller_type": "PUBLISHER"
+    },
+    {
+      "seller_id": "EZ-10003",
+      "name": "Kitchen Table Daily",
+      "domain": "kitchentabledaily.example",
+      "seller_type": "PUBLISHER"
+    },
+    {
+      "seller_id": "EZ-10004",
+      "name": "Gridiron Pulse",
+      "domain": "gridironpulse.example",
+      "seller_type": "PUBLISHER"
+    },
+    {
+      "seller_id": "EZ-10005",
+      "name": "Harbor Home & Garden",
+      "domain": "harborhome.example",
+      "seller_type": "PUBLISHER"
+    },
+    {
+      "seller_id": "EZ-10006",
+      "name": "Pixel Patch Gaming",
+      "domain": "pixelpatch.example",
+      "seller_type": "PUBLISHER"
+    },
+    {
+      "seller_id": "EZ-10007",
+      "name": "Metro Money Brief",
+      "domain": "metromoneybrief.example",
+      "seller_type": "PUBLISHER"
+    },
+    {
+      "seller_id": "EZ-10008",
+      "name": "Coastline Travel Co",
+      "domain": "coastlinetravel.example",
+      "seller_type": "PUBLISHER"
+    },
+    {
+      "seller_id": "EZ-10009",
+      "name": "Northside Parenting",
+      "domain": "northsideparenting.example",
+      "seller_type": "INTERMEDIARY"
+    },
+    {
+      "seller_id": "EZ-10010",
+      "name": "Velocity Auto Review",
+      "domain": "velocityauto.example",
+      "seller_type": "PUBLISHER"
+    },
+    {
+      "seller_id": "EZ-10012",
+      "name": "Brightside Tech Notes",
+      "domain": "brightsidetech.example",
+      "seller_type": "PUBLISHER"
+    },
+    {
+      "seller_id": "EZ-10013",
+      "name": "Evergreen Health Wire",
+      "domain": "evergreenhealth.example",
+      "seller_type": "PUBLISHER"
+    },
+    {
+      "seller_id": "EZ-10014",
+      "name": "Courtside Hoops",
+      "domain": "courtsidehoops.example",
+      "seller_type": "PUBLISHER"
+    },
+    {
+      "seller_id": "EZ-10015",
+      "name": "Starlight Style",
+      "domain": "starlightstyle.example",
+      "seller_type": "PUBLISHER"
+    },
+    {
+      "seller_id": "EZ-20011",
+      "name": "Lakeview Media Partners",
+      "domain": "lakeviewmedia.example",
+      "seller_type": "INTERMEDIARY"
+    },
+    {
+      "seller_id": "EZ-10099",
+      "name": "Old Harbor Gazette",
+      "domain": "oldharborgazette.example",
+      "seller_type": "PUBLISHER"
+    }
+  ]
+}

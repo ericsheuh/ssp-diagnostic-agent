@@ -1,0 +1,10 @@
+# ads.txt for coastlinetravel.example
+# Authorized digital sellers
+
+exchangez.example, EZ-10008, DIRECT, ez7f3a9c
+adexchange-north.example, AN-4056, DIRECT, a1b2c3d4
+bidhaus.example, BH-4056, DIRECT
+openline-ssp.example, OL-4056, DIRECT, f00dcafe
+
+contact=adops@coastlinetravel.example
+OWNERDOMAIN=coastlinetravel.example

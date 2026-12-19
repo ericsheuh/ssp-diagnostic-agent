@@ -1,0 +1,11 @@
+# ads.txt for evergreenhealth.example
+# Authorized digital sellers
+
+exchangez.example, EZ-10013, DIRECT, ez7f3a9c;extension-data
+adexchange-north.example, AN-4091, DIRECT, a1b2c3d4
+bidhaus.example, BH-4091, DIRECT
+openline-ssp.example, OL-4091, DIRECT, f00dcafe
+subdomain=news.evergreenhealth.example
+
+contact=adops@evergreenhealth.example
+OWNERDOMAIN=evergreenhealth.example

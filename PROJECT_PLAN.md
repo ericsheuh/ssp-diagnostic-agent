@@ -25,14 +25,14 @@ Visitor -> Streamlit app (Winamp theme, passcode)
         -> MCP server on Render (Streamable HTTP, token-protected)
              -> SQLite synthetic SSP database
              -> ads.txt / sellers.json over the web
-                (mock files on ericshia.com, or real domains)
+                (mock files on GitHub, or real domains)
 ```
 
 Local development: the same server runs over stdio in Claude Desktop for testing.
 
 ## Stack
 
-Python 3.11+, official MCP Python SDK, SQLite, httpx, pandas, Streamlit, Anthropic Python SDK, GitHub, Render (server), Streamlit Community Cloud (front end), GitHub Pages on ericshia.com (mock files).
+Python 3.11+, official MCP Python SDK, SQLite, httpx, pandas, Streamlit, Anthropic Python SDK, GitHub, Render (server), Streamlit Community Cloud (front end), GitHub (mock files).
 
 ## Repo layout
 
@@ -100,7 +100,7 @@ Planted scenarios (one per publisher, plus controls):
 
 - Mock ads.txt per fictional publisher (pass, missing line, wrong account ID, label conflict, reseller-only), with realistic formatting quirks (comments, spacing, casing)
 - Mock sellers.json for Exchange Z
-- Host under `ericshia.com/demo/ssp/` via the personal site repo
+- Hosted in this repo and fetched over the web from GitHub (raw.githubusercontent.com), so no change to the personal site is needed
 - Parser handles redirects, timeouts, missing files, comments, casing and subdomains
 - Real-domain mode: check any live domain against any SSP's public sellers.json
 - **Done when:** parser returns correct results for every mock case and at least 3 real domains

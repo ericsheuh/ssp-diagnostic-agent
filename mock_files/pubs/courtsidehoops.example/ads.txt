@@ -1,0 +1,10 @@
+# ads.txt for courtsidehoops.example
+# Authorized digital sellers
+
+exchangez.example, EZ-10014, DIRECT, ez7f3a9c
+adexchange-north.example, AN-4098, DIRECT, a1b2c3d4
+bidhaus.example, BH-4098, DIRECT
+openline-ssp.example, OL-4098, DIRECT, f00dcafe
+
+contact=adops@courtsidehoops.example
+OWNERDOMAIN=courtsidehoops.example

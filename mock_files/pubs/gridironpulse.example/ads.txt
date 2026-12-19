@@ -1,0 +1,10 @@
+# ads.txt for gridironpulse.example
+# Authorized digital sellers
+
+ExchangeZ.Example ,  EZ-10004 ,direct
+adexchange-north.example, AN-4028, DIRECT, a1b2c3d4
+bidhaus.example, BH-4028, DIRECT
+openline-ssp.example, OL-4028, DIRECT, f00dcafe
+
+contact=adops@gridironpulse.example
+OWNERDOMAIN=gridironpulse.example

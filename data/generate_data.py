@@ -257,7 +257,10 @@ CREATE INDEX idx_supply ON daily_supply (publisher_id, date);
 
 
 def seller_id(pid: str) -> str:
-    return f"EZ-{10000 + int(pid[1:])}"
+    """Account ID the publisher's ads.txt should list for Exchange Z.
+    Reseller publishers list the intermediary's account (Lakeview Media Partners)."""
+    rel = next(p[6] for p in PUBLISHERS if p[0] == pid)
+    return "EZ-20011" if rel == "RESELLER" else f"EZ-{10000 + int(pid[1:])}"
 
 
 def main():

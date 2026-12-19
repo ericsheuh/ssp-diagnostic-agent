@@ -15,11 +15,24 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Status: Phase 1 (synthetic SSP database) complete.
+Status: Phase 2 (authorization files and parser) complete.
 
 ## Synthetic data
 
 ```bash
 python data/generate_data.py   # rebuilds data/ssp.db and data/answer_key.json
 python data/plot_scenarios.py  # data/scenario_check.png for a visual check
+```
+
+## Authorization files
+
+Mock ads.txt files for each fictional publisher and Exchange Z's sellers.json live in
+`mock_files/`. The checker fetches them from this repo on GitHub, the same way it fetches
+a real publisher's file from the web. Real domains are checked live.
+
+```bash
+python mock_files/build_mock_files.py      # rebuild the mock files
+MOCK_SOURCE=local python tests/test_adstxt.py   # offline test of every mock case
+python tests/test_adstxt.py                # same test, fetching from GitHub
+python tests/check_real_domain.py          # live check on real publishers
 ```

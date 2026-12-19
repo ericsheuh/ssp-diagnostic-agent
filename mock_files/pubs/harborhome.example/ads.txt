@@ -1,0 +1,10 @@
+# ads.txt for harborhome.example
+# Authorized digital sellers
+
+exchangez.example, EZ-10005, DIRECT, ez7f3a9c
+adexchange-north.example, AN-4035, DIRECT, a1b2c3d4
+bidhaus.example, BH-4035, DIRECT
+openline-ssp.example, OL-4035, DIRECT, f00dcafe
+
+contact=adops@harborhome.example
+OWNERDOMAIN=harborhome.example

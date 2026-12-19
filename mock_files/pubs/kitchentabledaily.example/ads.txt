@@ -1,0 +1,10 @@
+# ads.txt for kitchentabledaily.example
+# Authorized digital sellers
+
+exchangez.example, EZ-10003, DIRECT, ez7f3a9c
+adexchange-north.example, AN-4021, DIRECT, a1b2c3d4
+bidhaus.example, BH-4021, DIRECT
+openline-ssp.example, OL-4021, DIRECT, f00dcafe
+
+contact=adops@kitchentabledaily.example
+OWNERDOMAIN=kitchentabledaily.example

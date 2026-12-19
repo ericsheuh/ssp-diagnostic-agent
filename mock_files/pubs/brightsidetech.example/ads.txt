@@ -1,0 +1,10 @@
+﻿# ads.txt for brightsidetech.example
+# Authorized digital sellers
+
+exchangez.example, EZ-10012, DIRECT, ez7f3a9c
+adexchange-north.example, AN-4084, DIRECT, a1b2c3d4
+bidhaus.example, BH-4084, DIRECT
+openline-ssp.example, OL-4084, DIRECT, f00dcafe
+
+contact=adops@brightsidetech.example
+OWNERDOMAIN=brightsidetech.example

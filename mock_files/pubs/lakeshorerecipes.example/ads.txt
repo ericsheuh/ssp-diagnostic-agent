@@ -1,0 +1,9 @@
+# ads.txt for lakeshorerecipes.example
+# Authorized digital sellers
+
+exchangez.example, EZ-20011, RESELLER, ez7f3a9c  # via Lakeview Media Partners
+adexchange-north.example, AN-4077, DIRECT, a1b2c3d4
+bidhaus.example, BH-4077, DIRECT
+
+contact=adops@lakeshorerecipes.example
+OWNERDOMAIN=lakeshorerecipes.example

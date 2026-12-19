@@ -1,0 +1,12 @@
+# ads.txt for pixelpatch.example
+# Authorized digital sellers
+
+exchangez.example,	EZ-10006,	DIRECT	# primary SSP
+adexchange-north.example, AN-4042, DIRECT, a1b2c3d4
+bidhaus.example, BH-4042, DIRECT
+openline-ssp.example, OL-4042, DIRECT, f00dcafe
+# old partner, removed from contract in 2024
+retiredssp.example, RS-1182, RESELLER
+
+contact=adops@pixelpatch.example
+OWNERDOMAIN=pixelpatch.example
