@@ -1,0 +1,122 @@
+[
+  {
+    "publisher_id": "P01",
+    "publisher": "Riverton Ledger",
+    "domain": "rivertonledger.example",
+    "cause": "traffic_drop",
+    "date": "2025-12-10",
+    "signature": "Page views and ad requests fall about 45%; bid rate and win rate stay normal."
+  },
+  {
+    "publisher_id": "P02",
+    "publisher": "Summit Trail Weekly",
+    "domain": "summittrail.example",
+    "cause": "ads_txt_line_removed",
+    "date": "2025-12-12",
+    "signature": "Ad requests steady; bids from every DSP drop sharply the same day; ads.txt no longer lists Exchange Z."
+  },
+  {
+    "publisher_id": "P03",
+    "publisher": "Kitchen Table Daily",
+    "domain": "kitchentabledaily.example",
+    "cause": "floor_raised",
+    "date": "2025-12-09",
+    "signature": "Bids steady; win rate drops; change log shows open-auction floor raised from $2.00 to $4.50."
+  },
+  {
+    "publisher_id": "P04",
+    "publisher": "Gridiron Pulse",
+    "domain": "gridironpulse.example",
+    "cause": "qps_throttle",
+    "date": "2025-12-11",
+    "signature": "Requests sent to DSP Bravo flatten at a cap; other DSPs normal; QPS limit logged."
+  },
+  {
+    "publisher_id": "P05",
+    "publisher": "Harbor Home & Garden",
+    "domain": "harborhome.example",
+    "cause": "deal_expired",
+    "date": "2025-12-15",
+    "signature": "PMP deal with DSP Charlie ends; its impressions go to zero; open auction unchanged."
+  },
+  {
+    "publisher_id": "P06",
+    "publisher": "Pixel Patch Gaming",
+    "domain": "pixelpatch.example",
+    "cause": "seasonality",
+    "date": "2026-01-01",
+    "signature": "Revenue softens in early January in line with every other publisher; no publisher-specific change."
+  },
+  {
+    "publisher_id": "P07",
+    "publisher": "Metro Money Brief",
+    "domain": "metromoneybrief.example",
+    "cause": "buyer_block",
+    "date": "2025-12-14",
+    "signature": "DSP Alpha wins drop to near zero; block logged; other DSPs normal."
+  },
+  {
+    "publisher_id": "P08",
+    "publisher": "Coastline Travel Co",
+    "domain": "coastlinetravel.example",
+    "cause": "compound_traffic_drop_and_floor_raised",
+    "date": "2025-12-16",
+    "signature": "Traffic falls about 30% on Dec 16, then floor raised from $2.00 to $4.00 on Dec 18; two separate causes."
+  },
+  {
+    "publisher_id": "P09",
+    "publisher": "Northside Parenting",
+    "domain": "northsideparenting.example",
+    "cause": "sellers_json_mismatch",
+    "date": "2025-12-13",
+    "signature": "ads.txt says DIRECT but sellers.json lists the account as INTERMEDIARY; DSP Alpha and DSP Echo cut bids about 60%."
+  },
+  {
+    "publisher_id": "P10",
+    "publisher": "Velocity Auto Review",
+    "domain": "velocityauto.example",
+    "cause": "ads_txt_wrong_account_id",
+    "date": "2025-12-11",
+    "signature": "Ad requests steady; bids from every DSP drop sharply; ads.txt lists Exchange Z with the wrong account ID."
+  },
+  {
+    "publisher_id": "P11",
+    "publisher": "Lakeshore Recipes Hub",
+    "domain": "lakeshorerecipes.example",
+    "cause": "reseller_only_no_issue",
+    "date": null,
+    "signature": "Authorized as RESELLER through an intermediary; lower CPMs all period; informational, not a drop."
+  },
+  {
+    "publisher_id": "P12",
+    "publisher": "Brightside Tech Notes",
+    "domain": "brightsidetech.example",
+    "cause": "healthy",
+    "date": null,
+    "signature": "No issue beyond normal seasonality."
+  },
+  {
+    "publisher_id": "P13",
+    "publisher": "Evergreen Health Wire",
+    "domain": "evergreenhealth.example",
+    "cause": "healthy",
+    "date": null,
+    "signature": "No issue beyond normal seasonality."
+  },
+  {
+    "publisher_id": "P14",
+    "publisher": "Courtside Hoops",
+    "domain": "courtsidehoops.example",
+    "cause": "healthy",
+    "date": null,
+    "signature": "No issue beyond normal seasonality."
+  },
+  {
+    "publisher_id": "P15",
+    "publisher": "Starlight Style",
+    "domain": "starlightstyle.example",
+    "cause": "healthy",
+    "date": null,
+    "signature": "No issue beyond normal seasonality."
+  }
+]

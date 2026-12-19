@@ -15,4 +15,11 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Status: Phase 0 (setup).
+Status: Phase 1 (synthetic SSP database) complete.
+
+## Synthetic data
+
+```bash
+python data/generate_data.py   # rebuilds data/ssp.db and data/answer_key.json
+python data/plot_scenarios.py  # data/scenario_check.png for a visual check
+```
