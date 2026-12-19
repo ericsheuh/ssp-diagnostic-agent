@@ -210,13 +210,26 @@ def check_sellers_entry(sellers: dict, account_id: str, relationship: str,
         return {"status": "type_mismatch", "entry": entry,
                 "explanation": f"ads.txt says {relationship.upper()}, but sellers.json lists account "
                                f"{account_id} as {seller_type}. Buyers checking both files see a conflict."}
+    confidential = str(entry.get("is_confidential", 0)) == "1"
+    if confidential:
+        return {"status": "consistent", "entry": entry, "confidential": True,
+                "explanation": f"sellers.json lists {account_id} as {seller_type} (seller identity "
+                               f"marked confidential), consistent with ads.txt."}
     if (relationship.upper() == "DIRECT" and publisher_domain and entry.get("domain")
-            and entry["domain"].lower() != publisher_domain.lower()):
-        return {"status": "domain_mismatch", "entry": entry,
-                "explanation": f"Account {account_id} belongs to {entry.get('name')} "
-                               f"({entry['domain']}), not {publisher_domain}."}
+            and not _same_site(entry["domain"], publisher_domain)):
+        # Common and usually fine: the seller registered under its parent company's domain.
+        return {"status": "consistent_other_domain", "entry": entry,
+                "explanation": f"Type matches, but the seller is registered as {entry.get('name')} "
+                               f"({entry['domain']}), not {publisher_domain}. Usually a parent "
+                               f"company; worth confirming if the name is unfamiliar."}
     return {"status": "consistent", "entry": entry,
             "explanation": f"sellers.json lists {account_id} as {seller_type}, consistent with ads.txt."}
+
+
+def _same_site(a: str, b: str) -> bool:
+    strip = lambda x: x.lower().strip().removeprefix("www.").rstrip("/")
+    a, b = strip(a), strip(b)
+    return a == b or a.endswith("." + b) or b.endswith("." + a)
 
 
 def check_publisher(publisher_domain: str, ssp_domain: str, account_id: str,
@@ -263,7 +276,7 @@ def check_publisher(publisher_domain: str, ssp_domain: str, account_id: str,
         sj = check_sellers_entry(sellers, account_id, expected_relationship, publisher_domain)
     result["sellers_json_check"] = sj
 
-    if line["status"] == "pass" and sj["status"] != "consistent":
+    if line["status"] == "pass" and sj["status"] in ("type_mismatch", "not_listed"):
         result["status"] = f"sellers_json_{sj['status']}"
         result["explanation"] = sj["explanation"]
     else:
@@ -296,6 +309,12 @@ def lines_for_ssp(publisher_domain: str, ssp_domain: str) -> dict:
             row["sellers_json"] = check_sellers_entry(sellers, r.seller_account_id, r.relationship,
                                                       publisher_domain)
         rows.append(row)
+    by_id = {}
+    for r in ssp_lines:
+        by_id.setdefault(r.seller_account_id, set()).add(r.relationship)
+    out["conflicting_ids"] = sorted(aid for aid, rels in by_id.items() if len(rels) > 1)
+    out["summary"] = {k: sum(1 for row in rows if row.get("sellers_json", {}).get("status") == k)
+                      for k in ("consistent", "consistent_other_domain", "type_mismatch", "not_listed")}
     out.update(status="listed", lines=rows,
                sellers_json_available=bool(sellers),
                direct_count=sum(1 for r in ssp_lines if r.relationship == "DIRECT"),

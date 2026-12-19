@@ -28,6 +28,9 @@ def show(domain: str, ssp: str) -> None:
         return
     print(f"{res['total_records']} total lines; {ssp}: {res['direct_count']} DIRECT, "
           f"{res['reseller_count']} RESELLER; sellers.json readable: {res['sellers_json_available']}")
+    print(f"sellers.json findings: {res['summary']}")
+    if res["conflicting_ids"]:
+        print(f"IDs listed as both DIRECT and RESELLER: {', '.join(res['conflicting_ids'])}")
     for row in res["lines"][:8]:
         sj = row.get("sellers_json", {})
         entry = sj.get("entry") or {}
