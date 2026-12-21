@@ -15,7 +15,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Status: Phase 5 (hosted server) in progress.
+Status: Phase 5 (hosted server on Render) complete.
 
 ## Synthetic data
 
