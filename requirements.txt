@@ -5,3 +5,4 @@ streamlit>=1.40
 anthropic>=0.40
 python-dotenv>=1.0
 matplotlib>=3.8
+uvicorn>=0.30

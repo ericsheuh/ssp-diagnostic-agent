@@ -1,0 +1,15 @@
+# Render Blueprint: hosts the MCP server at https://<service>.onrender.com/mcp
+services:
+  - type: web
+    name: ssp-diagnostic-agent
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-server.txt
+    startCommand: uvicorn server.http_app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: MCP_SERVER_TOKEN
+        generateValue: true   # Render creates a random secret; copy it from the dashboard

@@ -15,7 +15,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Status: Phase 4 (accuracy testing) complete: 15/15 correct.
+Status: Phase 5 (hosted server) in progress.
 
 ## Synthetic data
 
@@ -77,4 +77,19 @@ Full table: [evals/results.md](evals/results.md)
 ```bash
 python evals/run_evals.py              # needs ANTHROPIC_API_KEY in .env
 python evals/run_evals.py --only P08   # one publisher
+```
+
+## Hosted server (Render)
+
+`server/http_app.py` serves the same tools over Streamable HTTP at `/mcp`, behind a bearer
+token (`MCP_SERVER_TOKEN`). `/health` is open for uptime checks. `render.yaml` defines the
+service; Render generates the token.
+
+```bash
+# local test of the hosted version
+MCP_SERVER_TOKEN=dev-token uvicorn server.http_app:app --port 8000
+MCP_URL=http://127.0.0.1:8000 MCP_SERVER_TOKEN=dev-token python tests/test_http_server.py
+
+# after deploying: Claude API -> hosted server, end to end
+python tests/test_connector.py
 ```

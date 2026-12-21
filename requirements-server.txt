@@ -1,0 +1,5 @@
+# Minimal dependencies for the hosted MCP server (Render). The full app uses requirements.txt.
+mcp[cli]>=2.3,<3
+httpx>=0.27
+pandas>=2.2
+uvicorn>=0.30
