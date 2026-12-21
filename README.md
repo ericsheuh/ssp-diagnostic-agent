@@ -15,7 +15,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Status: Phase 5 (hosted server on Render) complete.
+Status: Phase 6 (Streamlit front end) in progress.
 
 ## Synthetic data
 
@@ -92,4 +92,15 @@ MCP_URL=http://127.0.0.1:8000 MCP_SERVER_TOKEN=dev-token python tests/test_http_
 
 # after deploying: Claude API -> hosted server, end to end
 python tests/test_connector.py
+```
+
+## Streamlit app
+
+`app/streamlit_app.py` (Winamp theme). Left: the Exchange Z roster with live authorization
+status, read directly from the hosted MCP server's `check_roster` tool (no AI). Below it, a
+live check of any real publisher's ads.txt. Right: a passcode-protected console where Claude
+answers questions by calling the same MCP server through the Claude API's MCP connector.
+
+```bash
+streamlit run app/streamlit_app.py   # reads MCP_URL, MCP_SERVER_TOKEN, ANTHROPIC_API_KEY, APP_PASSCODE
 ```
