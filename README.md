@@ -15,7 +15,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Status: Phase 3 (MCP server tools) complete.
+Status: Phase 4 (accuracy testing) complete: 15/15 correct.
 
 ## Synthetic data
 
@@ -59,4 +59,22 @@ Prompts: **Revenue diagnostic** (step-by-step investigation) and **Weekly author
 
 ```bash
 python tests/test_mcp_server.py   # calls every tool over stdio, like Claude Desktop
+```
+
+## Accuracy
+
+Each of the 15 publishers has a planted root cause (or none) recorded in
+`data/answer_key.json`. `evals/run_evals.py` has Claude run the Revenue diagnostic on
+every publisher using the real MCP tools, then scores its verdict against the key.
+
+**Latest run (claude-sonnet-5-5): 15/15 correct**
+- 10/10 planted problems diagnosed correctly, including the compound case (traffic drop + floor raise two days apart)
+- 5/5 clean publishers with no false alarm
+- 5.8 tool calls per diagnosis on average; clean publishers resolve in 2 to 4 calls
+
+Full table: [evals/results.md](evals/results.md)
+
+```bash
+python evals/run_evals.py              # needs ANTHROPIC_API_KEY in .env
+python evals/run_evals.py --only P08   # one publisher
 ```
