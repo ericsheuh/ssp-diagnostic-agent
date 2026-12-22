@@ -73,12 +73,18 @@ def check_authorization(publisher: str) -> dict:
 def check_roster() -> dict:
     """Weekly authorization sweep: run the authorization check on every publisher and
     group the results. Use for 'did any publisher drop our line?' questions."""
-    results = []
-    for p in dx.roster():
+    from concurrent.futures import ThreadPoolExecutor
+
+    adstxt.fetch_sellers_json(SSP["domain"])  # warm the cache once for every check below
+
+    def one(p):
         r = adstxt.check_publisher(p["domain"], SSP["domain"], p["seller_account_id"],
                                    p["ads_txt_relationship"])
-        results.append({"publisher": f"{p['publisher_id']} {p['name']}", "domain": p["domain"],
-                        "status": r["status"], "explanation": r.get("explanation")})
+        return {"publisher": f"{p['publisher_id']} {p['name']}", "domain": p["domain"],
+                "status": r["status"], "explanation": r.get("explanation")}
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(pool.map(one, dx.roster()))
     issues = [r for r in results if r["status"] not in ("pass", "reseller_only")]
     return {
         "checked": len(results),
@@ -115,6 +121,22 @@ def find_revenue_shifts(publisher: str) -> dict:
     """Find the dates where a publisher's revenue diverged from the market (seasonality
     removed). Start here to pin down WHEN a drop happened. No shifts = market-wide."""
     return dx.find_revenue_shifts(publisher)
+
+
+@mcp.tool()
+def get_exchange_overview(days: int = 30) -> dict:
+    """Exchange-wide totals across every publisher: daily revenue for the last N days, plus
+    revenue, ad requests, fill rate and eCPM for the last 7 days vs the prior 7.
+    Use for 'how is the exchange doing'."""
+    return dx.exchange_overview(days)
+
+
+@mcp.tool()
+def get_portfolio_trends(days: int = 30) -> dict:
+    """Revenue trends across ALL publishers in one call: each one's average daily revenue for
+    the last N days vs the prior N days, its gap vs the market median, and the dates in either
+    window where it split from the market. Use for 'which partners are up or down' questions."""
+    return dx.portfolio_trends(days)
 
 
 @mcp.tool()

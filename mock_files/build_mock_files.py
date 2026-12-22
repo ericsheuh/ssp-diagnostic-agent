@@ -50,7 +50,7 @@ def ads_txt_for(pid: str, domain: str, seller_id: str) -> tuple[str, str]:
     newline = "\n"
 
     if pid == "P02":  # line removed in a site migration
-        body = ["# updated 2025-12-12 after site migration", *others]
+        body = ["# updated 2026-11-20 after site migration", *others]
     elif pid == "P10":  # wrong account ID: digits transposed
         wrong = seller_id[:-2] + seller_id[-1] + seller_id[-2] if seller_id[-1] != seller_id[-2] else seller_id + "0"
         body = [f"{SSP}, {wrong}, DIRECT, ez7f3a9c", *others]

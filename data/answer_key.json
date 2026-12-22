@@ -4,7 +4,7 @@
     "publisher": "Riverton Ledger",
     "domain": "rivertonledger.example",
     "cause": "traffic_drop",
-    "date": "2025-12-10",
+    "date": "2026-11-18",
     "signature": "Page views and ad requests fall about 45%; bid rate and win rate stay normal."
   },
   {
@@ -12,7 +12,7 @@
     "publisher": "Summit Trail Weekly",
     "domain": "summittrail.example",
     "cause": "ads_txt_line_removed",
-    "date": "2025-12-12",
+    "date": "2026-11-20",
     "signature": "Ad requests steady; bids from every DSP drop sharply the same day; ads.txt no longer lists Exchange Z."
   },
   {
@@ -20,7 +20,7 @@
     "publisher": "Kitchen Table Daily",
     "domain": "kitchentabledaily.example",
     "cause": "floor_raised",
-    "date": "2025-12-09",
+    "date": "2026-11-17",
     "signature": "Bids steady; win rate drops; change log shows open-auction floor raised from $2.00 to $4.50."
   },
   {
@@ -28,7 +28,7 @@
     "publisher": "Gridiron Pulse",
     "domain": "gridironpulse.example",
     "cause": "qps_throttle",
-    "date": "2025-12-11",
+    "date": "2026-11-19",
     "signature": "Requests sent to DSP Bravo (the biggest buyer) flatten at a cap; other DSPs normal; QPS limit logged."
   },
   {
@@ -36,7 +36,7 @@
     "publisher": "Harbor Home & Garden",
     "domain": "harborhome.example",
     "cause": "deal_expired",
-    "date": "2025-12-15",
+    "date": "2026-11-23",
     "signature": "PMP deal with DSP Charlie ends; its impressions go to zero; open auction unchanged."
   },
   {
@@ -44,15 +44,15 @@
     "publisher": "Pixel Patch Gaming",
     "domain": "pixelpatch.example",
     "cause": "seasonality",
-    "date": "2026-01-01",
-    "signature": "Revenue softens in early January in line with every other publisher; no publisher-specific change."
+    "date": "2026-12-10",
+    "signature": "Revenue softens after the seasonal peak in line with every other publisher; no publisher-specific change."
   },
   {
     "publisher_id": "P07",
     "publisher": "Metro Money Brief",
     "domain": "metromoneybrief.example",
     "cause": "buyer_block",
-    "date": "2025-12-14",
+    "date": "2026-11-22",
     "signature": "DSP Alpha wins drop to near zero; block logged; other DSPs normal."
   },
   {
@@ -60,15 +60,15 @@
     "publisher": "Coastline Travel Co",
     "domain": "coastlinetravel.example",
     "cause": "compound_traffic_drop_and_floor_raised",
-    "date": "2025-12-16",
-    "signature": "Traffic falls about 30% on Dec 16, then floor raised from $2.00 to $4.00 on Dec 18; two separate causes."
+    "date": "2026-11-24",
+    "signature": "Traffic falls about 30% on Nov 24, then floor raised from $2.00 to $4.00 on Nov 26; two separate causes."
   },
   {
     "publisher_id": "P09",
     "publisher": "Northside Parenting",
     "domain": "northsideparenting.example",
     "cause": "sellers_json_mismatch",
-    "date": "2025-12-13",
+    "date": "2026-11-21",
     "signature": "ads.txt says DIRECT but sellers.json lists the account as INTERMEDIARY; DSP Alpha and DSP Echo cut bids about 60%."
   },
   {
@@ -76,7 +76,7 @@
     "publisher": "Velocity Auto Review",
     "domain": "velocityauto.example",
     "cause": "ads_txt_wrong_account_id",
-    "date": "2025-12-11",
+    "date": "2026-11-19",
     "signature": "Ad requests steady; bids from every DSP drop sharply; ads.txt lists Exchange Z with the wrong account ID."
   },
   {

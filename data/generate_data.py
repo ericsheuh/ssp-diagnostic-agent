@@ -16,9 +16,27 @@ from pathlib import Path
 import numpy as np
 
 SEED = 42
+# The scenarios below are written on a fixed "story" calendar (Oct 15, 2025 to Jan 12, 2026).
+# When the database is written, every date moves forward SHIFT_WEEKS whole weeks so the data
+# looks recent. Whole weeks keep weekdays lined up, so every number stays identical.
 START = date(2025, 10, 15)
-DAYS = 90  # through 2026-01-12
-AS_OF = START + timedelta(days=DAYS - 1)
+DAYS = 90
+STORY_END = START + timedelta(days=DAYS - 1)  # 2026-01-12 on the story calendar
+SHIFT_WEEKS = 49                              # data ends 2026-12-21
+SHIFT = timedelta(weeks=SHIFT_WEEKS)
+AS_OF = STORY_END + SHIFT
+
+
+def out(x) -> str:
+    """Story-calendar date (date or 'YYYY-MM-DD') -> the date written to the database."""
+    day = x if isinstance(x, date) else date.fromisoformat(x)
+    return (day + SHIFT).isoformat()
+
+
+def out_label(x: str) -> str:
+    """'2025-12-16' -> 'Nov 24' style label on the shifted calendar."""
+    day = date.fromisoformat(out(x))
+    return f"{day:%b} {day.day}"
 
 SSP_NAME = "Exchange Z"
 SSP_DOMAIN = "exchangez.example"
@@ -76,11 +94,11 @@ SCENARIOS = {
     "P05": {"cause": "deal_expired", "date": "2025-12-15",
             "signature": "PMP deal with DSP Charlie ends; its impressions go to zero; open auction unchanged."},
     "P06": {"cause": "seasonality", "date": "2026-01-01",
-            "signature": "Revenue softens in early January in line with every other publisher; no publisher-specific change."},
+            "signature": "Revenue softens after the seasonal peak in line with every other publisher; no publisher-specific change."},
     "P07": {"cause": "buyer_block", "date": "2025-12-14",
             "signature": "DSP Alpha wins drop to near zero; block logged; other DSPs normal."},
     "P08": {"cause": "compound_traffic_drop_and_floor_raised", "date": "2025-12-16",
-            "signature": "Traffic falls about 30% on Dec 16, then floor raised from $2.00 to $4.00 on Dec 18; two separate causes."},
+            "signature": "Traffic falls about 30% on {d1}, then floor raised from $2.00 to $4.00 on {d2}; two separate causes."},
     "P09": {"cause": "sellers_json_mismatch", "date": "2025-12-13",
             "signature": "ads.txt says DIRECT but sellers.json lists the account as INTERMEDIARY; DSP Alpha and DSP Echo cut bids about 60%."},
     "P10": {"cause": "ads_txt_wrong_account_id", "date": "2025-12-11",
@@ -125,7 +143,7 @@ CHANGE_LOG = [
 # Market model
 # ---------------------------------------------------------------------------
 def demand_factor(day: date) -> float:
-    """Seasonal buyer demand: Q4 ramp, holiday peak, January softening."""
+    """Seasonal buyer demand on the story calendar: a ramp, a peak, then softening."""
     if day < d("2025-11-01"):
         return 1.00
     if day < d("2025-11-24"):
@@ -272,6 +290,8 @@ def main():
     con = sqlite3.connect(DB_PATH)
     con.executescript(SCHEMA)
     con.execute("INSERT INTO ssp VALUES (?,?,?)", (SSP_NAME, SSP_DOMAIN, AS_OF.isoformat()))
+    rows_supply = [(out(r[0]), *r[1:]) for r in rows_supply]
+    rows_funnel = [(out(r[0]), *r[1:]) for r in rows_funnel]
     con.executemany(
         "INSERT INTO publishers VALUES (?,?,?,?,?,?,?)",
         [(p[0], p[1], p[2], p[3], seller_id(p[0]), p[6], p[5]) for p in PUBLISHERS],
@@ -279,18 +299,21 @@ def main():
     con.executemany("INSERT INTO dsps VALUES (?)", [(x,) for x in DSPS])
     con.executemany(
         "INSERT INTO deals VALUES (?,?,?,?,?,?,?)",
-        [(*x, "expired" if d(x[5]) < AS_OF else "active") for x in DEALS],
+        [(*x[:4], out(x[4]), out(x[5]), "expired" if d(x[5]) < STORY_END else "active") for x in DEALS],
     )
     con.executemany("INSERT INTO daily_supply VALUES (?,?,?,?)", rows_supply)
     con.executemany("INSERT INTO bid_funnel VALUES (?,?,?,?,?,?,?,?,?)", rows_funnel)
-    con.executemany("INSERT INTO change_log VALUES (?,?,?,?)", sorted(CHANGE_LOG))
+    con.executemany("INSERT INTO change_log VALUES (?,?,?,?)", sorted((out(c[0]), *c[1:]) for c in CHANGE_LOG))
     con.commit()
     con.close()
 
-    key = [
-        {"publisher_id": p[0], "publisher": p[1], "domain": p[2], **SCENARIOS[p[0]]}
-        for p in PUBLISHERS
-    ]
+    key = []
+    for p in PUBLISHERS:
+        sc = dict(SCENARIOS[p[0]])
+        if sc["date"]:
+            sc["date"] = out(sc["date"])
+        sc["signature"] = sc["signature"].format(d1=out_label("2025-12-16"), d2=out_label("2025-12-18"))
+        key.append({"publisher_id": p[0], "publisher": p[1], "domain": p[2], **sc})
     KEY_PATH.write_text(json.dumps(key, indent=2))
     print(f"Wrote {DB_PATH.name}: {len(rows_supply)} supply rows, {len(rows_funnel)} funnel rows")
     print(f"Wrote {KEY_PATH.name}: {len(key)} publishers, as of {AS_OF}")

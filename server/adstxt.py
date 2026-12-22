@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import json
 import os
+import threading
+import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
@@ -86,7 +88,32 @@ def _fetch_mock(relative: str, max_bytes: int = MAX_ADS_TXT_BYTES) -> FetchResul
     return res
 
 
+# Short in-memory cache so a roster sweep or a repeat visit doesn't refetch the same files.
+CACHE_TTL = int(os.getenv("FETCH_CACHE_TTL", "300"))
+CACHE_MAX_BYTES = 5_000_000  # very large real sellers.json files are not kept in memory
+_cache: dict[str, tuple[float, "FetchResult"]] = {}
+_cache_lock = threading.Lock()
+
+
+def _cached(key: str, fetch) -> FetchResult:
+    now = time.time()
+    with _cache_lock:
+        hit = _cache.get(key)
+        if hit and now - hit[0] < CACHE_TTL:
+            return hit[1]
+    res = fetch()
+    if res.ok and len(res.text) <= CACHE_MAX_BYTES:
+        with _cache_lock:
+            _cache[key] = (now, res)
+    return res
+
+
 def fetch_ads_txt(domain: str) -> FetchResult:
+    domain = domain.strip().lower().removeprefix("https://").removeprefix("http://").strip("/")
+    return _cached(f"ads:{domain}", lambda: _fetch_ads_txt_uncached(domain))
+
+
+def _fetch_ads_txt_uncached(domain: str) -> FetchResult:
     domain = domain.strip().lower().removeprefix("https://").removeprefix("http://").strip("/")
     if is_mock_domain(domain):
         return _fetch_mock(f"pubs/{domain}/ads.txt")
@@ -100,6 +127,10 @@ def fetch_ads_txt(domain: str) -> FetchResult:
 
 def fetch_sellers_json(ssp_domain: str) -> FetchResult:
     ssp_domain = ssp_domain.strip().lower()
+    return _cached(f"sellers:{ssp_domain}", lambda: _fetch_sellers_json_uncached(ssp_domain))
+
+
+def _fetch_sellers_json_uncached(ssp_domain: str) -> FetchResult:
     if is_mock_domain(ssp_domain):
         return _fetch_mock(f"{ssp_domain}/sellers.json")
     return _fetch_url(f"https://{ssp_domain}/sellers.json", MAX_SELLERS_JSON_BYTES)

@@ -25,7 +25,7 @@ rev = pd.read_sql(
 ).pivot(index="date", columns="publisher_id", values="revenue")
 key = json.loads((HERE / "answer_key.json").read_text())
 
-base = rev.loc["2025-11-25":"2025-12-08"].mean()
+base = rev.loc["2026-11-03":"2026-11-16"].mean()
 idx = rev / base * 100
 market = idx[["P12", "P13", "P14", "P15"]].median(axis=1)
 

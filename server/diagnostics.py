@@ -218,6 +218,68 @@ def find_revenue_shifts(publisher: str, min_change_pct: float = 7.0, min_score: 
     }
 
 
+def exchange_overview(days: int = 30) -> dict:
+    """Exchange-wide totals: daily revenue for the last N days, and revenue, ad requests, fill rate
+    (impressions / ad requests) and eCPM for the last 7 days vs the prior 7."""
+    f = _load()["funnel"]
+    daily = f.groupby("date")[["revenue", "impressions"]].sum()
+    daily["ad_requests"] = _load()["supply"].groupby("date").ad_requests.sum()
+    end = pd.Timestamp(as_of())
+    start, stop = _window(as_of(), days)
+    cur7 = daily.loc[end - pd.Timedelta(days=6):end]
+    prev7 = daily.loc[end - pd.Timedelta(days=13):end - pd.Timedelta(days=7)]
+
+    def ecpm(x):
+        return round(float(x.revenue.sum() / x.impressions.sum() * 1000), 2) if x.impressions.sum() else None
+
+    def summary(x):
+        req = float(x.ad_requests.sum())
+        return {"revenue": round(float(x.revenue.sum()), 0), "ecpm": ecpm(x), "ad_requests": int(req),
+                "impressions": int(x.impressions.sum()),
+                "fill_rate_pct": round(float(x.impressions.sum() / req * 100), 1) if req else None}
+
+    return {
+        "as_of": end.date().isoformat(),
+        "period": f"{start.date()} to {stop.date()}",
+        "daily_revenue": {str(k.date()): round(float(v), 2) for k, v in daily.revenue.loc[start:stop].items()},
+        "last_7_days": summary(cur7),
+        "prior_7_days": summary(prev7),
+        "revenue_change_pct": _pct(prev7.revenue.sum(), cur7.revenue.sum()),
+    }
+
+
+def portfolio_trends(days: int = 30) -> dict:
+    """Every publisher's average daily revenue, last N days vs the prior N days, plus the dates
+    in that window where it split from the market. One call instead of 15."""
+    rev = _daily_revenue()
+    start, stop = _window(as_of(), days)
+    prev_lo, prev_hi = start - pd.Timedelta(days=days), start - pd.Timedelta(days=1)
+    rows = []
+    for p in roster():
+        pid = p["publisher_id"]
+        cur, prev = rev[pid].loc[start:stop].mean(), rev[pid].loc[prev_lo:prev_hi].mean()
+        shifts = [s for s in find_revenue_shifts(pid)["publisher_specific_shifts"]
+                  if pd.Timestamp(s["date"]) >= prev_lo]
+        rows.append({"publisher_id": pid, "name": p["name"], "vertical": p["vertical"],
+                     "avg_daily_revenue_prior": round(float(prev), 0),
+                     "avg_daily_revenue_last": round(float(cur), 0),
+                     "change_pct": _pct(prev, cur), "shift_dates": shifts})
+    changes = sorted(r["change_pct"] for r in rows if r["change_pct"] is not None)
+    median = changes[len(changes) // 2] if changes else None
+    for r in rows:
+        r["gap_vs_market_pts"] = (round(r["change_pct"] - median, 1)
+                                  if r["change_pct"] is not None and median is not None else None)
+    rows.sort(key=lambda r: (r["gap_vs_market_pts"] is None, r["gap_vs_market_pts"] or 0))
+    return {
+        "prior_window": f"{prev_lo.date()} to {prev_hi.date()}",
+        "last_window": f"{start.date()} to {stop.date()}",
+        "market_median_change_pct": median,
+        "publishers": rows,
+        "interpretation": ("Partners far below the market median with a shift date in the window have a "
+                           "partner-specific problem; the rest are moving with the market."),
+    }
+
+
 def compare_to_market(publisher: str, around_date: str | None = None, days: int = 7) -> dict:
     """Publisher's revenue change vs every other publisher over the same windows."""
     p = resolve_publisher(publisher)

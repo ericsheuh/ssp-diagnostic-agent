@@ -5,10 +5,12 @@ server tools (started locally over stdio), then ends with a machine-readable
 verdict. The verdict is compared with data/answer_key.json.
 
 Setup: put ANTHROPIC_API_KEY in .env (never commit it).
-Run:   python evals/run_evals.py                 # all 15 publishers
+Run:   python evals/run_evals.py                 # all 15 publishers, server prompt
+       python evals/run_evals.py --app           # the exact system prompt the Streamlit app uses
        python evals/run_evals.py --only P02,P08  # a subset
        python evals/run_evals.py --dry-run       # check wiring, no API calls
-Out:   evals/results.md (summary table) and evals/results.json (full detail)
+Out:   evals/results.md + results.json (server prompt) or results_app.md + results_app.json (--app).
+       --app also checks that each answer's TABLE: marker turns into a real table.
 """
 
 from __future__ import annotations
@@ -29,8 +31,8 @@ from mcp.client.stdio import stdio_client
 ROOT = Path(__file__).resolve().parent.parent
 SERVER = ROOT / "server" / "server.py"
 KEY = json.loads((ROOT / "data" / "answer_key.json").read_text())
-OUT_MD = ROOT / "evals" / "results.md"
-OUT_JSON = ROOT / "evals" / "results.json"
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "app"))
 
 DEFAULT_MODEL = "claude-sonnet-5-5"
 MAX_TURNS = 16
@@ -92,13 +94,31 @@ def parse_verdict(text: str) -> dict | None:
         return None
 
 
-async def run_one(client, session, tools, model: str, pub: dict) -> dict:
-    prompt = await session.get_prompt("revenue_diagnostic", {"publisher": pub["publisher"]})
-    messages = [{"role": "user", "content": prompt.messages[0].content.text + VERDICT_INSTRUCTIONS}]
+def table_ok(answer: str) -> bool:
+    """Does the answer's TABLE: marker build a real table from the data?"""
+    from server import diagnostics as dx
+    from tables import render_markers
+    fns = {"get_bid_funnel": lambda a: dx.bid_funnel(a["publisher"], a.get("around_date"), a["days"], a["by"]),
+           "get_portfolio_trends": lambda a: dx.portfolio_trends(a["days"])}
+    call = lambda n, a: json.loads(json.dumps(fns[n](a), default=str))  # noqa: E731
+    body = re.sub(r"^VERDICT:.*$", "", answer, flags=re.MULTILINE)
+    return "TABLE:" in body and "| Daily average |" in render_markers(body, call)
+
+
+async def run_one(client, session, tools, model: str, pub: dict, app: bool = False) -> dict:
+    if app:
+        from prompts import SYSTEM_PROMPT
+        system = SYSTEM_PROMPT + VERDICT_INSTRUCTIONS
+        user = f"Troubleshoot {pub['publisher']}: what's wrong, what's causing it, and how do we fix it?"
+    else:
+        prompt = await session.get_prompt("revenue_diagnostic", {"publisher": pub["publisher"]})
+        system, user = None, prompt.messages[0].content.text + VERDICT_INSTRUCTIONS
+    messages = [{"role": "user", "content": user}]
     calls, usage = [], {"input_tokens": 0, "output_tokens": 0}
     start = time.time()
     for _ in range(MAX_TURNS):
-        resp = client.messages.create(model=model, max_tokens=2500, tools=tools, messages=messages)
+        extra = {"system": system} if system else {}
+        resp = client.messages.create(model=model, max_tokens=2500, tools=tools, messages=messages, **extra)
         usage["input_tokens"] += resp.usage.input_tokens
         usage["output_tokens"] += resp.usage.output_tokens
         messages.append({"role": "assistant", "content": resp.content})
@@ -125,6 +145,7 @@ async def run_one(client, session, tools, model: str, pub: dict) -> dict:
         "correct": ok, "note": note, "tool_calls": len(calls),
         "tools_used": [c["tool"] for c in calls], "seconds": round(time.time() - start, 1),
         "usage": usage, "answer": final,
+        "table_ok": table_ok(final) if app else None,
     }
 
 
@@ -133,7 +154,10 @@ async def main() -> int:
     ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--only", help="comma-separated publisher IDs, e.g. P02,P08")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--app", action="store_true", help="use the Streamlit app's system prompt")
     args = ap.parse_args()
+    suffix = "_app" if args.app else ""
+    out_md, out_json = ROOT / "evals" / f"results{suffix}.md", ROOT / "evals" / f"results{suffix}.json"
 
     load_dotenv(ROOT / ".env")
     pubs = [p for p in KEY if not args.only or p["publisher_id"] in args.only.split(",")]
@@ -156,11 +180,12 @@ async def main() -> int:
             results = []
             for pub in pubs:
                 print(f"Running {pub['publisher_id']} {pub['publisher']} ...", flush=True)
-                res = await run_one(client, session, tools, args.model, pub)
+                res = await run_one(client, session, tools, args.model, pub, args.app)
                 results.append(res)
                 mark = "PASS" if res["correct"] else "FAIL"
+                tbl = "" if res["table_ok"] is None else (", table ok" if res["table_ok"] else ", NO TABLE")
                 print(f"  [{mark}] predicted {res['predicted']} ({res['note']}), "
-                      f"{res['tool_calls']} tool calls, {res['seconds']}s")
+                      f"{res['tool_calls']} tool calls, {res['seconds']}s{tbl}")
 
     correct = sum(r["correct"] for r in results)
     problems = [r for r in results if EXPECTED[r["planted_cause"]]]
@@ -169,13 +194,16 @@ async def main() -> int:
     tokens_out = sum(r["usage"]["output_tokens"] for r in results)
     lines = [
         "# Accuracy results", "",
+        f"Prompt: {'Streamlit app system prompt' if args.app else 'server revenue_diagnostic prompt'} | "
         f"Model: `{args.model}` | Publishers tested: {len(results)} | "
         f"Run: {time.strftime('%Y-%m-%d %H:%M')}", "",
         f"- **Overall: {correct}/{len(results)} correct**",
         f"- Planted problems diagnosed correctly: {sum(r['correct'] for r in problems)}/{len(problems)}",
         f"- Clean publishers with no false alarm: {sum(r['correct'] for r in clean)}/{len(clean)}",
         f"- Avg tool calls per diagnosis: {sum(r['tool_calls'] for r in results) / max(len(results), 1):.1f}",
-        f"- Tokens: {tokens_in:,} in / {tokens_out:,} out", "",
+        f"- Tokens: {tokens_in:,} in / {tokens_out:,} out",
+        *([f"- Answers whose table marker built a real table: "
+           f"{sum(bool(r['table_ok']) for r in results)}/{len(results)}"] if args.app else []), "",
         "| Publisher | Planted cause | Predicted | Result | Tool calls |",
         "|---|---|---|---|---|",
     ]
@@ -183,9 +211,9 @@ async def main() -> int:
         lines.append(f"| {r['publisher_id']} {r['publisher']} | {r['planted_cause']} | "
                      f"{', '.join(r['predicted']) or '(none)'} | "
                      f"{'Pass' if r['correct'] else 'Fail: ' + r['note']} | {r['tool_calls']} |")
-    OUT_MD.write_text("\n".join(lines) + "\n")
-    OUT_JSON.write_text(json.dumps(results, indent=2))
-    print(f"\n{correct}/{len(results)} correct. Wrote {OUT_MD.name} and {OUT_JSON.name}.")
+    out_md.write_text("\n".join(lines) + "\n")
+    out_json.write_text(json.dumps(results, indent=2))
+    print(f"\n{correct}/{len(results)} correct. Wrote {out_md.name} and {out_json.name}.")
     return 0 if correct == len(results) else 1
 
 

@@ -18,12 +18,14 @@ CALLS = [
     ("check_roster", {}),
     ("check_authorization", {"publisher": "Velocity Auto"}),
     ("find_revenue_shifts", {"publisher": "P08"}),
-    ("compare_to_market", {"publisher": "P06", "around_date": "2026-01-01"}),
+    ("compare_to_market", {"publisher": "P06", "around_date": "2026-12-10"}),
     ("get_revenue_trend", {"publisher": "P02", "days": 14}),
     ("get_traffic_trend", {"publisher": "riverton", "days": 30}),
-    ("get_bid_funnel", {"publisher": "P04", "around_date": "2025-12-11"}),
-    ("get_bid_funnel", {"publisher": "P05", "around_date": "2025-12-15", "by": "deal"}),
+    ("get_bid_funnel", {"publisher": "P04", "around_date": "2026-11-19"}),
+    ("get_bid_funnel", {"publisher": "P05", "around_date": "2026-11-23", "by": "deal"}),
     ("get_change_log", {"publisher": "P07"}),
+    ("get_portfolio_trends", {"days": 30}),
+    ("get_exchange_overview", {"days": 30}),
     ("draft_fix_message", {"publisher": "P02", "issue": "missing"}),
 ]
 
@@ -48,6 +50,9 @@ def brief(name: str, data: dict) -> str:
                          for g, v in data["groups"].items() if v["change_pct"])
     if name == "get_change_log":
         return str([c["detail"] for c in data["changes"]])
+    if name == "get_portfolio_trends":
+        return f"market {data['market_median_change_pct']}%; most below: " + ", ".join(
+            f"{p['publisher_id']} {p['change_pct']}%" for p in data["publishers"][:3])
     if name == "draft_fix_message":
         return f"{data['subject']} | line: {data['exact_line']}"
     return json.dumps(data)[:150]

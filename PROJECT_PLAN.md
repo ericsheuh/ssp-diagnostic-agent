@@ -77,7 +77,7 @@ Fictional SSP ("Exchange Z") with ~15 fictional publishers and 90 days of daily 
 | `bid_funnel` | date, publisher_id, dsp, requests_sent, bids, wins, impressions, revenue |
 | `change_log` | date, publisher_id, change_type (floor, deal_status, qps_limit, block), detail |
 
-Baseline: weekday patterns, Q4 lift, January softening, random noise (fixed seed).
+Baseline: weekday patterns, a Q4 lift, a post-peak softening, random noise (fixed seed). Dates end Dec 21, 2026 (generate_data.py SHIFT_WEEKS).
 
 Planted scenarios (one per publisher, plus controls):
 
@@ -88,7 +88,7 @@ Planted scenarios (one per publisher, plus controls):
 | 3 | Floor raised | Bids steady; win rate drops; floor change logged that day |
 | 4 | QPS throttle | One DSP's requests flatten at a cap; other DSPs normal |
 | 5 | Deal expired or paused | One deal's impressions go to zero on its end date |
-| 6 | Seasonality | All publishers soften in early January; no publisher-specific change |
+| 6 | Seasonality | All publishers soften after the seasonal peak; no publisher-specific change |
 | 7 | Buyer block | One DSP's wins drop; block logged |
 | 8 | Compound | Traffic drop and floor change in the same week |
 | 9 | sellers.json mismatch | DIRECT in ads.txt, INTERMEDIARY in sellers.json |

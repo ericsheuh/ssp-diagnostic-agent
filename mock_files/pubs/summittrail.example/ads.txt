@@ -1,7 +1,7 @@
 # ads.txt for summittrail.example
 # Authorized digital sellers
 
-# updated 2025-12-12 after site migration
+# updated 2026-11-20 after site migration
 adexchange-north.example, AN-4014, DIRECT, a1b2c3d4
 bidhaus.example, BH-4014, DIRECT
 openline-ssp.example, OL-4014, DIRECT, f00dcafe

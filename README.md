@@ -96,10 +96,14 @@ python tests/test_connector.py
 
 ## Streamlit app
 
-`app/streamlit_app.py` (Winamp theme). Left: the Exchange Z roster with live authorization
-status, read directly from the hosted MCP server's `check_roster` tool (no AI). Below it, a
-live check of any real publisher's ads.txt. Right: a passcode-protected console where Claude
-answers questions by calling the same MCP server through the Claude API's MCP connector.
+`app/streamlit_app.py` (Winamp theme), two tabs:
+
+- **Partner health:** every partner's ads.txt / sellers.json status in plain English (read
+  directly from the hosted MCP server's `check_roster` tool, no AI), next to an AI agent chat with
+  preset prompts ("Why did this partner's revenue drop?", "Which partners need a fix this week?").
+  The agent calls the same MCP server through the Claude API's MCP connector. Live questions need a
+  passcode; visitors without one see a saved example.
+- **Real domain check:** a live check of any real website's ads.txt against an SSP's sellers.json.
 
 ```bash
 streamlit run app/streamlit_app.py   # reads MCP_URL, MCP_SERVER_TOKEN, ANTHROPIC_API_KEY, APP_PASSCODE
