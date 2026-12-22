@@ -122,7 +122,10 @@ def build_table(call_tool: Callable[[str, dict], dict], publisher: str, around: 
 
     rows, raw = [], []
     for name in metrics:
-        group, m = _split_metric(name)
+        try:
+            group, m = _split_metric(name)
+        except ValueError:  # a metric the table can't show (e.g. page views): skip the row, keep the table
+            continue
         field, kind, label = METRICS[m]
         if group:
             by = "deal" if group.upper().startswith("EZ-D-") else "dsp"
@@ -136,6 +139,8 @@ def build_table(call_tool: Callable[[str, dict], dict], publisher: str, around: 
         rows.append(f"| {label} | {_fmt(a, kind)} | {_fmt(b, kind)} | {_change(a, b, kind)} |")
         raw.append({"metric": label, "before": a, "after": b, **_exact_change(a, b, kind)})
 
+    if not rows:
+        raise ValueError("no supported metrics")
     f = funnel("dsp")
     if report:
         head = f"| Daily average | Prior {days} days | Last {days} days | Change |"

@@ -1,0 +1,474 @@
+[
+  {
+    "publisher_id": "P01",
+    "publisher": "Riverton Ledger",
+    "planted_cause": "traffic_drop",
+    "planted_date": "2026-11-18",
+    "predicted": [
+      "traffic_drop"
+    ],
+    "predicted_dates": [
+      "2026-11-18"
+    ],
+    "correct": true,
+    "note": "correct",
+    "tool_calls": 9,
+    "tools_used": [
+      "list_publishers",
+      "find_revenue_shifts",
+      "check_authorization",
+      "get_traffic_trend",
+      "get_change_log",
+      "compare_to_market",
+      "get_bid_funnel",
+      "get_bid_funnel",
+      "get_traffic_trend"
+    ],
+    "seconds": 10.3,
+    "usage": {
+      "input_tokens": 38208,
+      "output_tokens": 1245
+    },
+    "answer": "**Riverton Ledger's revenue fell about 46% on 2026-11-18, and the cause is a drop in traffic.** Its revenue was $3,914 a day before that date and $2,118 a day after, which is about $1,800 a day lost. The market median moved +0.1% over the same dates.\n\nTABLE: P01 | 2026-11-18 | revenue, ad requests, bids, win rate\n\n**Cause:** Page views fell from about 920K a day to about 490K overnight and have stayed there. Ad requests (the calls the site sends out to sell each ad slot) fell with them. Every buyer and the one deal (EZ-D-1001) dropped by about the same share, and bid and win rates barely moved. That points to fewer visitors, not a problem with the buyers.\n\n**Ruled out:**\n- **Authorization:** ads.txt and sellers.json are both correct (EZ-10001, DIRECT).\n- **Floor price, QPS limit and buyer blocks:** the change log has no entries, and no single buyer dropped more than the others.\n- **Deal ended:** EZ-D-1001 is active until 2027-03-09.\n- **Seasonality:** the market was flat over the same dates.\n\n**Next step:** Ask Riverton Ledger what changed around 2026-11-17 or 2026-11-18. Likely causes are a loss of search or social referral traffic, a site migration, a broken page tag, or a section of the site going offline. Exchange Z has no fix to make here until we know. I can draft that message if you'd like.\n\nVERDICT: {\"primary_causes\": [\"traffic_drop\"], \"dates\": [\"2026-11-18\"]}",
+    "table_ok": true
+  },
+  {
+    "publisher_id": "P02",
+    "publisher": "Summit Trail Weekly",
+    "planted_cause": "ads_txt_line_removed",
+    "planted_date": "2026-11-20",
+    "predicted": [
+      "ads_txt_missing"
+    ],
+    "predicted_dates": [
+      "2026-11-20"
+    ],
+    "correct": true,
+    "note": "correct",
+    "tool_calls": 7,
+    "tools_used": [
+      "list_publishers",
+      "find_revenue_shifts",
+      "check_authorization",
+      "get_traffic_trend",
+      "get_change_log",
+      "compare_to_market",
+      "get_bid_funnel"
+    ],
+    "seconds": 8.1,
+    "usage": {
+      "input_tokens": 24691,
+      "output_tokens": 918
+    },
+    "answer": "**Summit Trail Weekly's revenue fell 88% on 2026-11-20, from about $1,277 to $155 a day. Its ads.txt file no longer has an Exchange Z line.**\n\nTABLE: P02 | 2026-11-20 | revenue, ad requests, bids, win rate\n\n**Cause:** ads.txt is the public file where a publisher lists who may sell its ad space. Exchange Z's line is missing from it, so buyers that enforce ads.txt treat the inventory as unauthorized and stop bidding. Requests still reach all five buyers, but they bid far less. They win at the same rate when they do bid.\n\n**Ruled out:**\n- Market-wide seasonality: the market median moved +2% over the same window.\n- Traffic drop: page views and ad requests are stable.\n- Floor price change: the change log is empty and win rate is unchanged.\n- Buyer block or QPS limit (a cap on requests per second): all five buyers fell by the same amount.\n- Ended deal: the publisher has no deals.\n- sellers.json mismatch: sellers.json is consistent (EZ-10002, PUBLISHER).\n\n**Next step:** The publisher needs to add Exchange Z's line (account EZ-10002, DIRECT) back to its ads.txt. That would recover about $1,100 a day. Want me to draft the email to the publisher with the exact line?\n\nVERDICT: {\"primary_causes\": [\"ads_txt_missing\"], \"dates\": [\"2026-11-20\"]}",
+    "table_ok": true
+  },
+  {
+    "publisher_id": "P03",
+    "publisher": "Kitchen Table Daily",
+    "planted_cause": "floor_raised",
+    "planted_date": "2026-11-17",
+    "predicted": [
+      "floor_raised"
+    ],
+    "predicted_dates": [
+      "2026-11-17",
+      "2026-12-01",
+      "2026-12-10"
+    ],
+    "correct": true,
+    "note": "correct",
+    "tool_calls": 12,
+    "tools_used": [
+      "list_publishers",
+      "find_revenue_shifts",
+      "check_authorization",
+      "get_traffic_trend",
+      "get_change_log",
+      "compare_to_market",
+      "get_bid_funnel",
+      "compare_to_market",
+      "compare_to_market",
+      "get_revenue_trend",
+      "get_bid_funnel",
+      "get_bid_funnel"
+    ],
+    "seconds": 13.8,
+    "usage": {
+      "input_tokens": 41740,
+      "output_tokens": 1807
+    },
+    "answer": "**Kitchen Table Daily's revenue fell 74% on 2026-11-17, the day its open-auction floor (the minimum price a buyer must bid) was raised from $2.00 to $4.50. Two smaller drops followed on 2026-12-01 and 2026-12-10.**\n\nTABLE: P03 | 2026-11-17 | revenue, ad requests, bids, win rate\n\n**Cause:** The publisher asked for the floor change. Buyers kept bidding at the same rate, but most bids now sit below $4.50, so far fewer of them win. This is the same across all five DSPs (the buyers' bidding platforms). The 12-01 and 12-10 drops (-41% and -48% over the following week) were 14\u201317 points worse than the market. In both, bids fell on every DSP while requests stayed flat. The change log shows nothing on those dates, so I can't explain them from the data.\n\n**Ruled out:** ads.txt and sellers.json are correct. Traffic is up, not down. There are no blocks or QPS limits (caps on requests per second), and the publisher has no deals. The market-wide holiday dip explains part of the later drops, not all.\n\n**Next step:** Ask the publisher to test a lower floor, such as $2.00\u2013$3.00. Revenue has gone from about $2,063/day before the change to about $172/day now. I can dig deeper into the 12-01 and 12-10 drops if you'd like.\n\nVERDICT: {\"primary_causes\": [\"floor_raised\"], \"dates\": [\"2026-11-17\", \"2026-12-01\", \"2026-12-10\"]}",
+    "table_ok": true
+  },
+  {
+    "publisher_id": "P04",
+    "publisher": "Gridiron Pulse",
+    "planted_cause": "qps_throttle",
+    "planted_date": "2026-11-19",
+    "predicted": [
+      "qps_throttle"
+    ],
+    "predicted_dates": [
+      "2026-11-19"
+    ],
+    "correct": true,
+    "note": "correct",
+    "tool_calls": 8,
+    "tools_used": [
+      "list_publishers",
+      "find_revenue_shifts",
+      "check_authorization",
+      "get_traffic_trend",
+      "get_change_log",
+      "compare_to_market",
+      "get_bid_funnel",
+      "get_bid_funnel"
+    ],
+    "seconds": 11.9,
+    "usage": {
+      "input_tokens": 26530,
+      "output_tokens": 1160
+    },
+    "answer": "**Gridiron Pulse's revenue fell 22% (about $1,309/day) starting 2026-11-19, when a cap of 6 QPS was put on DSP Bravo.** QPS means queries per second, the limit on how many ad requests a buyer can receive.\n\nTABLE: P04 | 2026-11-19 | revenue, ad requests, DSP Bravo bids, win rate\n\n**Cause:** The Bravo cap (about 500K requests/day) cut the requests sent to that buyer by about 80%. Its bids and revenue fell by the same share, and its bid rate and eCPM held steady. The other four buyers and the Charlie deal (EZ-D-1002) were unaffected.\n\n**Ruled out:**\n- **Market-wide drop or seasonality:** the market median was +0.5% over the same window.\n- **Authorization:** ads.txt and sellers.json both pass for EZ-10004.\n- **Traffic:** page views are up, from about 1.03M/day to 1.28M/day.\n- **Floor change:** none logged, and win rate is up 3 pts.\n- **Deal ended:** EZ-D-1002 is active through 2027-03-09.\n- **Buyer block:** Bravo still wins impressions, so it isn't blocked.\n\n**Next step:** Ask supply ops whether the 6 QPS cap on Bravo was intentional. If it wasn't, raise or remove it. Bravo's revenue fell from about $1,718/day to $319/day, so that is roughly $1,399/day at stake. That is also why revenue is down more than 20% while the other buyers are steady.\n\nVERDICT: {\"primary_causes\": [\"qps_throttle\"], \"dates\": [\"2026-11-19\"]}",
+    "table_ok": true
+  },
+  {
+    "publisher_id": "P05",
+    "publisher": "Harbor Home & Garden",
+    "planted_cause": "deal_expired",
+    "planted_date": "2026-11-23",
+    "predicted": [
+      "deal_ended"
+    ],
+    "predicted_dates": [
+      "2026-11-24"
+    ],
+    "correct": true,
+    "note": "correct",
+    "tool_calls": 8,
+    "tools_used": [
+      "list_publishers",
+      "find_revenue_shifts",
+      "check_authorization",
+      "get_traffic_trend",
+      "get_change_log",
+      "compare_to_market",
+      "get_bid_funnel",
+      "get_bid_funnel"
+    ],
+    "seconds": 10.0,
+    "usage": {
+      "input_tokens": 26925,
+      "output_tokens": 1209
+    },
+    "answer": "**Harbor Home & Garden's revenue fell 24% from 2026-11-24 (-22 pts vs the market) because deal EZ-D-1003 with DSP Charlie expired on 2026-11-23.**\n\nTABLE: P05 | 2026-11-24 | revenue, EZ-D-1003 revenue, DSP Charlie wins, win rate\n\n**Cause:** EZ-D-1003 was a private deal (a negotiated buyer-publisher agreement) with a $5.50 floor, and it was the publisher's highest-paying demand. When it hit its end date, its revenue went to zero. The publisher's other buyers and open auction barely moved.\n\n**Ruled out:**\n- Authorization: ads.txt and sellers.json are correct.\n- Traffic: page views were steady to up.\n- Market-wide demand: the market median moved only -2%.\n- Floor change, QPS limit (a cap on requests per second) or buyer block: none logged, and the other DSPs are stable.\n\n**Next step:** Ask the DSP Charlie and Harbor teams whether they want to renew or replace EZ-D-1003. The deal was worth about $426 a day, which is nearly all of the roughly $441 a day lost. Renewing it should recover most of that. EZ-D-1004 (DSP Alpha) is active until 2027-03-09, so no action is needed there.\n\nVERDICT: {\"primary_causes\": [\"deal_ended\"], \"dates\": [\"2026-11-24\"]}",
+    "table_ok": true
+  },
+  {
+    "publisher_id": "P06",
+    "publisher": "Pixel Patch Gaming",
+    "planted_cause": "seasonality",
+    "planted_date": "2026-12-10",
+    "predicted": [
+      "seasonality"
+    ],
+    "predicted_dates": [],
+    "correct": true,
+    "note": "correct",
+    "tool_calls": 7,
+    "tools_used": [
+      "list_publishers",
+      "find_revenue_shifts",
+      "check_authorization",
+      "get_traffic_trend",
+      "get_change_log",
+      "compare_to_market",
+      "get_bid_funnel"
+    ],
+    "seconds": 7.1,
+    "usage": {
+      "input_tokens": 24930,
+      "output_tokens": 927
+    },
+    "answer": "**Nothing is wrong with Pixel Patch Gaming itself. Its revenue fell 24% over the last 30 days (2026-11-22 to 2026-12-21), but the whole market fell about the same amount, so this looks like seasonality.**\n\nTABLE: P06 | 2026-12-21 | revenue, ad requests, bids, win rate\n\n**Cause:** Revenue fell in step with the market. All 15 publishers are down more than 20%, and Pixel Patch is only 2 points below the median. All five buyers (DSPs, the automated bidders) cut their bids by about the same amount. That points to a market-wide demand dip, not a problem with this publisher.\n\n**Ruled out:**\n- **Authorization:** ads.txt and sellers.json both check out.\n- **Traffic:** page views and ad requests are flat to up.\n- **Floor price:** win rate is flat.\n- **Buyer block or QPS cap:** no single DSP stands out (QPS is the cap on queries per second a buyer may send).\n- **Deals:** it has no private deals.\n- **Change log:** the only entry is a QPS raise for DSP Echo on 2026-11-10, which is not a cause.\n\n**Next step:** No fix is needed, so I haven't drafted a message. I'd keep watching it and re-check if it falls further below the market median. Ask me if you want the full evidence.\n\nVERDICT: {\"primary_causes\": [\"seasonality\"], \"dates\": []}",
+    "table_ok": true
+  },
+  {
+    "publisher_id": "P07",
+    "publisher": "Metro Money Brief",
+    "planted_cause": "buyer_block",
+    "planted_date": "2026-11-22",
+    "predicted": [
+      "buyer_block"
+    ],
+    "predicted_dates": [
+      "2026-11-22"
+    ],
+    "correct": true,
+    "note": "correct",
+    "tool_calls": 8,
+    "tools_used": [
+      "list_publishers",
+      "find_revenue_shifts",
+      "check_authorization",
+      "get_traffic_trend",
+      "get_change_log",
+      "compare_to_market",
+      "get_bid_funnel",
+      "get_bid_funnel"
+    ],
+    "seconds": 10.0,
+    "usage": {
+      "input_tokens": 26382,
+      "output_tokens": 1304
+    },
+    "answer": "**Metro Money Brief's revenue fell 17% on 2026-11-22 because DSP Alpha (one of its ad buyers) was blocked. DSP Alpha's revenue fell 98%, and that is about $260 a day.**\n\nTABLE: P07 | 2026-11-22 | revenue, ad requests, DSP Alpha wins, DSP Alpha revenue\n\n**Cause:** The change log shows DSP Alpha was blocked for this publisher on 2026-11-22 after an advertiser quality complaint. Alpha still bids, but it wins almost nothing, so its spend is gone. The other buyers made up a small part of the gap. Net loss is about $223 a day.\n\n**Ruled out:**\n- Authorization: the ads.txt line and sellers.json both check out.\n- Traffic: page views and ad requests are up.\n- Floor price: it hasn't changed.\n- The EZ-D-1005 deal (a private deal with DSP Echo): still active, revenue +1%.\n- Market-wide demand: the market median was 0%.\n\n**Next step:** Nothing is technically broken, because the block was deliberate. Ask the team that raised the quality complaint whether it has been resolved. If it has, lift the DSP Alpha block to get back up to about $260 a day. If it hasn't, the loss is the cost of the block, and the publisher should know about it.\n\nVERDICT: {\"primary_causes\": [\"buyer_block\"], \"dates\": [\"2026-11-22\"]}",
+    "table_ok": true
+  },
+  {
+    "publisher_id": "P08",
+    "publisher": "Coastline Travel Co",
+    "planted_cause": "compound_traffic_drop_and_floor_raised",
+    "planted_date": "2026-11-24",
+    "predicted": [
+      "traffic_drop",
+      "floor_raised"
+    ],
+    "predicted_dates": [
+      "2026-11-24",
+      "2026-11-26"
+    ],
+    "correct": true,
+    "note": "correct",
+    "tool_calls": 10,
+    "tools_used": [
+      "list_publishers",
+      "find_revenue_shifts",
+      "check_authorization",
+      "get_traffic_trend",
+      "get_change_log",
+      "compare_to_market",
+      "compare_to_market",
+      "get_bid_funnel",
+      "get_bid_funnel",
+      "get_bid_funnel"
+    ],
+    "seconds": 13.4,
+    "usage": {
+      "input_tokens": 29178,
+      "output_tokens": 1829
+    },
+    "answer": "**Coastline Travel Co's revenue fell about 55% from 2026-11-24 because of two overlapping problems: a traffic drop on 11-24, then a floor increase on 11-26. The floor is the minimum price a buyer must bid.**\n\nTABLE: P08 | 2026-11-24 | revenue, ad requests, bids, win rate\n\n**Cause:** Ad requests and bids fell by about a third on 11-24 while bid rate held steady, which points to fewer visitors rather than buyers pulling back. On 11-26 the open-auction floor doubled from $2.00 to $4.00 at the publisher's request. After that, wins fell much more than bids. Open-auction win rate dropped from 45% to 20%, and every buyer was hit, DSP Delta (a buyer) hardest. The private deal EZ-D-1006 is steady.\n\n**Ruled out:**\n- **Market-wide demand:** the market median moved only -2% to -10%.\n- **ads.txt and sellers.json:** both are correct.\n- **Buyer block or QPS throttle:** all five buyers dropped together, and none went to zero.\n- **Ended deal:** EZ-D-1006 is active through 2027-03-09.\n\n**Next step:** Ask the publisher about the $4.00 floor and test a lower one, such as $2.50\u2013$3.00. Also ask what changed on their site around 11-24, such as a traffic source, a redesign or tracking. Revenue is down about $1,200 a day, from $2,235 to $1,002. I can't split that loss between the two causes.\n\nVERDICT: {\"primary_causes\": [\"traffic_drop\", \"floor_raised\"], \"dates\": [\"2026-11-24\", \"2026-11-26\"]}",
+    "table_ok": true
+  },
+  {
+    "publisher_id": "P09",
+    "publisher": "Northside Parenting",
+    "planted_cause": "sellers_json_mismatch",
+    "planted_date": "2026-11-21",
+    "predicted": [
+      "sellers_json_mismatch"
+    ],
+    "predicted_dates": [
+      "2026-11-21"
+    ],
+    "correct": true,
+    "note": "correct",
+    "tool_calls": 7,
+    "tools_used": [
+      "list_publishers",
+      "find_revenue_shifts",
+      "check_authorization",
+      "get_traffic_trend",
+      "get_change_log",
+      "compare_to_market",
+      "get_bid_funnel"
+    ],
+    "seconds": 9.8,
+    "usage": {
+      "input_tokens": 24910,
+      "output_tokens": 1320
+    },
+    "answer": "**Northside Parenting's revenue fell about 25% on 2026-11-21, about 26 points worse than the market. The likely cause is a mismatch between Exchange Z's sellers.json and the publisher's ads.txt.**\n\nTABLE: P09 | 2026-11-21 | revenue, bids, DSP Alpha bids, DSP Echo bids\n\n**Cause:** The publisher's ads.txt correctly lists us as DIRECT (the publisher owns the account). Our sellers.json lists the same account as INTERMEDIARY (a reseller). Some buyers treat conflicting files as a risk and stop bidding. Two buyers, DSP Alpha and DSP Echo, cut their bids by about 60%. The other three buyers were steady or slightly up.\n\n**Ruled out:**\n- **Traffic:** ad requests were flat, and page views have grown since.\n- **Floor price or QPS limit** (a cap on requests per second): win rates held and requests sent were flat.\n- **Block or ended deal:** the change log is empty and there are no deals.\n- **Market-wide seasonality:** the market median was +1%.\n- **Missing or wrong ads.txt line:** it passes.\n\n**Next step:** This is on our side, not the publisher's. Supply ops needs to change EZ-10009 from INTERMEDIARY to PUBLISHER (direct) in sellers.json. About 351 per day in revenue is at stake. The mismatch is the best fit, but I can't confirm that those two buyers act on it. Watch their bids after the fix. Want me to draft the supply ops ticket?\n\nVERDICT: {\"primary_causes\": [\"sellers_json_mismatch\"], \"dates\": [\"2026-11-21\"]}",
+    "table_ok": true
+  },
+  {
+    "publisher_id": "P10",
+    "publisher": "Velocity Auto Review",
+    "planted_cause": "ads_txt_wrong_account_id",
+    "planted_date": "2026-11-19",
+    "predicted": [
+      "ads_txt_wrong_account_id"
+    ],
+    "predicted_dates": [
+      "2026-11-19"
+    ],
+    "correct": true,
+    "note": "correct",
+    "tool_calls": 7,
+    "tools_used": [
+      "list_publishers",
+      "find_revenue_shifts",
+      "check_authorization",
+      "get_traffic_trend",
+      "get_change_log",
+      "compare_to_market",
+      "get_bid_funnel"
+    ],
+    "seconds": 7.8,
+    "usage": {
+      "input_tokens": 25311,
+      "output_tokens": 1054
+    },
+    "answer": "**Velocity Auto Review's revenue fell 85% on 2026-11-19 because its ads.txt lists the wrong Exchange Z account ID.**\n\nTABLE: P10 | 2026-11-19 | revenue, ad requests, bids, win rate\n\n**Cause:** The publisher's ads.txt (its public list of approved sellers) lists Exchange Z as EZ-10001, which is Riverton Ledger's ID, instead of its own EZ-10010. Buyers can't match its bid requests to an approved line, so they stopped bidding across every DSP (a DSP is a buyer's bidding platform). Requests are still being sent, and the buyers that do bid win at the same rate as before.\n\n**Ruled out:**\n- **Market-wide demand:** the median publisher moved +0.5% while this one fell 85%.\n- **Traffic:** page views and ad requests are stable or up.\n- **Floor price, QPS limit or buyer block:** win rate is flat and every DSP dropped by the same amount. (QPS is a cap on requests per second.)\n- **sellers.json:** it correctly lists EZ-10010.\n- **Deals:** the publisher has no deals. The Delta proposal declined on 11/13 was before the drop.\n\n**Next step:** Have the publisher change ads.txt line 4 to `exchangez.example, EZ-10010, DIRECT, ez7f3a9c`. Revenue has dropped from about $1,475 to $228 a day, so about $1,247 a day is at stake. Would you like me to draft the email to the publisher?\n\nVERDICT: {\"primary_causes\": [\"ads_txt_wrong_account_id\"], \"dates\": [\"2026-11-19\"]}",
+    "table_ok": true
+  },
+  {
+    "publisher_id": "P11",
+    "publisher": "Lakeshore Recipes Hub",
+    "planted_cause": "reseller_only_no_issue",
+    "planted_date": null,
+    "predicted": [
+      "seasonality"
+    ],
+    "predicted_dates": [],
+    "correct": true,
+    "note": "correct: no false alarm",
+    "tool_calls": 7,
+    "tools_used": [
+      "list_publishers",
+      "find_revenue_shifts",
+      "check_authorization",
+      "get_traffic_trend",
+      "get_change_log",
+      "compare_to_market",
+      "get_bid_funnel"
+    ],
+    "seconds": 8.7,
+    "usage": {
+      "input_tokens": 24919,
+      "output_tokens": 1091
+    },
+    "answer": "**Lakeshore Recipes Hub's revenue is down 23% over the last 30 days (2026-11-22 to 2026-12-21), but the market median fell 22%, so this is seasonality and not a publisher-specific problem.**\n\nTABLE: P11 | 2026-11-22 | revenue, ad requests, bids, win rate\n\n**Cause:** All 15 publishers fell more than 20% over the same window. Lakeshore sat 2 points below the market median, and no date shows a split from the market. Buyers bid less often on every DSP (the platforms that buy ads) while Exchange Z sent about the same number of ad requests.\n\n**Ruled out:**\n- **Authorization:** ads.txt and sellers.json agree. The line is RESELLER (sold through Lakeview Media Partners) and is valid.\n- **Traffic:** page views are steady at about 240K a day.\n- **Floor, QPS limit, block or deal:** the change log is empty and no single DSP behaved differently.\n\n**Next step:** Nothing needs fixing. The RESELLER status is expected for this publisher. Some buyers prefer direct paths, so you could ask whether Lakeshore wants a DIRECT line, but that isn't causing this drop. Revenue is about $376 a day, down from about $490. I'd watch it against the market over the next 1\u20132 weeks.\n\nVERDICT: {\"primary_causes\": [\"seasonality\"], \"dates\": []}",
+    "table_ok": true
+  },
+  {
+    "publisher_id": "P12",
+    "publisher": "Brightside Tech Notes",
+    "planted_cause": "healthy",
+    "planted_date": null,
+    "predicted": [
+      "seasonality"
+    ],
+    "predicted_dates": [],
+    "correct": true,
+    "note": "correct: no false alarm",
+    "tool_calls": 7,
+    "tools_used": [
+      "list_publishers",
+      "find_revenue_shifts",
+      "check_authorization",
+      "get_traffic_trend",
+      "get_change_log",
+      "compare_to_market",
+      "get_revenue_trend"
+    ],
+    "seconds": 8.7,
+    "usage": {
+      "input_tokens": 23383,
+      "output_tokens": 976
+    },
+    "answer": "**Brightside Tech Notes (P12) has no publisher-specific problem. Revenue fell 22% over the last 30 days (2026-11-22 to 2026-12-21), and the market median fell 21 to 22% over the same period.**\n\nTABLE: P12 | 2026-11-22 | revenue, ad requests, page views\n\n**Cause:** This is a market-wide seasonal slowdown, which means a drop in advertiser demand across all publishers. All 15 publishers are down more than 20%. Brightside is only 1 point behind the market median. Its traffic held steady, so fewer visitors are not the reason.\n\n**Ruled out:**\n- **Authorization:** ads.txt and sellers.json are correct (EZ-10012, DIRECT).\n- **Traffic:** page views and ad requests are stable.\n- **Floors, blocks and throttling:** no changes are logged.\n- **Deals:** the deal EZ-D-1007 (DSP Alpha) is active through 2027-03-09.\n- **Publisher-specific shift:** none found.\n\n**Next step:** There is nothing to fix. Revenue is about $1,961 a day on average, and the market-wide dip is what is pulling it down. I can pull the bid funnel by buyer if you want to look closer.\n\nVERDICT: {\"primary_causes\": [\"seasonality\"], \"dates\": []}",
+    "table_ok": false
+  },
+  {
+    "publisher_id": "P13",
+    "publisher": "Evergreen Health Wire",
+    "planted_cause": "healthy",
+    "planted_date": null,
+    "predicted": [
+      "seasonality"
+    ],
+    "predicted_dates": [],
+    "correct": true,
+    "note": "correct: no false alarm",
+    "tool_calls": 7,
+    "tools_used": [
+      "list_publishers",
+      "find_revenue_shifts",
+      "check_authorization",
+      "get_traffic_trend",
+      "get_change_log",
+      "compare_to_market",
+      "get_bid_funnel"
+    ],
+    "seconds": 9.0,
+    "usage": {
+      "input_tokens": 24924,
+      "output_tokens": 924
+    },
+    "answer": "**Evergreen Health Wire's revenue fell 21% (about $2,520 to $1,993 a day) over the 30 days to 2026-12-21, but this is market-wide seasonality, not a publisher problem.**\n\nTABLE: P13 | 2026-11-22 | revenue, ad requests, bids, win rate\n\n**Cause:** The publisher fell in step with the other publishers, whose median change was -22%, so it didn't split from the market. Buyers are bidding less on every DSP (a DSP is a buyer's bidding platform), and the same pattern shows across the whole exchange. Our requests to buyers and our win rate are steady.\n\n**Ruled out:**\n- **Authorization:** ads.txt and sellers.json both list EZ-10013 correctly as DIRECT.\n- **Traffic:** page views are steady.\n- **Floors, QPS limits, blocks:** no changes in the log, and no single DSP dropped out.\n- **Deals:** EZ-D-1008 with DSP Charlie is active through 2027-03-09, and Charlie fell about the same as the other DSPs.\n\n**Next step:** Nothing needs fixing, so no fix message is needed. Keep an eye on it and recheck if it falls further than the market. Tell me if you want the full evidence.\n\nVERDICT: {\"primary_causes\": [\"seasonality\"], \"dates\": []}",
+    "table_ok": true
+  },
+  {
+    "publisher_id": "P14",
+    "publisher": "Courtside Hoops",
+    "planted_cause": "healthy",
+    "planted_date": null,
+    "predicted": [
+      "seasonality"
+    ],
+    "predicted_dates": [
+      "2026-12-15"
+    ],
+    "correct": true,
+    "note": "correct: no false alarm",
+    "tool_calls": 7,
+    "tools_used": [
+      "list_publishers",
+      "find_revenue_shifts",
+      "compare_to_market",
+      "check_authorization",
+      "get_traffic_trend",
+      "get_change_log",
+      "get_bid_funnel"
+    ],
+    "seconds": 8.6,
+    "usage": {
+      "input_tokens": 25512,
+      "output_tokens": 1090
+    },
+    "answer": "**Nothing is wrong with Courtside Hoops: revenue fell 15% in the week of 2026-12-15 vs the prior week, but the market median fell 14%, so this is market-wide seasonality, not a publisher problem.**\n\nTABLE: P14 | 2026-12-15 | revenue, ad requests, bids, win rate\n\n**Cause:** Buyers are bidding less across the whole market, as is normal in late December. Every buyer's bids dropped by a similar amount, while Courtside Hoops sent about the same number of ad requests. Its gap vs the market is only -0.7 pts, and no publisher-specific revenue shift was found in the last 30 days.\n\n**Ruled out:**\n- **Authorization:** ads.txt and sellers.json are both correct (EZ-10014, DIRECT).\n- **Traffic:** page views are steady to up.\n- **Floor price (minimum bid):** no floor changes in the log.\n- **Buyer block or QPS limit:** no buyer's requests were capped and no buyer's wins fell to near zero.\n- **Deals:** EZ-D-1009 is active through 2027-03-09.\n\n**Next step:** No fix is needed. Keep watching, and recheck after the holidays. If revenue is still down while the market recovers, I can dig deeper.\n\nVERDICT: {\"primary_causes\": [\"seasonality\"], \"dates\": [\"2026-12-15\"]}",
+    "table_ok": true
+  },
+  {
+    "publisher_id": "P15",
+    "publisher": "Starlight Style",
+    "planted_cause": "healthy",
+    "planted_date": null,
+    "predicted": [
+      "seasonality"
+    ],
+    "predicted_dates": [],
+    "correct": true,
+    "note": "correct: no false alarm",
+    "tool_calls": 7,
+    "tools_used": [
+      "list_publishers",
+      "find_revenue_shifts",
+      "check_authorization",
+      "get_traffic_trend",
+      "get_change_log",
+      "compare_to_market",
+      "get_bid_funnel"
+    ],
+    "seconds": 7.1,
+    "usage": {
+      "input_tokens": 24860,
+      "output_tokens": 839
+    },
+    "answer": "**Nothing is wrong with Starlight Style. Revenue is down 15% (about -$190/day) over the last 7 days (2026-12-15 to 12-21), and the market median fell 15% over the same window.**\n\nTABLE: P15 | 2026-12-15 | revenue, ad requests, bids, win rate\n\n**Cause:** This is market-wide seasonality, meaning a normal seasonal dip in advertiser demand. Starlight Style is -0.3 pts versus the market, and no date split from the market. Every buyer (DSP) bid less at the same time, while the site sent the same amount of ad traffic.\n\n**Ruled out:**\n- **Authorization:** ads.txt and sellers.json are both correct (EZ-10015, DIRECT).\n- **Traffic:** page views and ad requests are up.\n- **Floors, throttling, blocks:** the change log is empty.\n- **Deal:** EZ-D-1010 (DSP Echo) is active until 2027-03-09.\n- **One buyer pulling out:** all five DSPs fell, and none went to zero.\n\n**Next step:** No fix is needed. Keep watching it against the market median. I can run a portfolio check to see which publishers did split from the market.\n\nVERDICT: {\"primary_causes\": [\"seasonality\"], \"dates\": []}",
+    "table_ok": true
+  }
+]
