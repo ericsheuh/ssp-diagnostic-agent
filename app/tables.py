@@ -51,13 +51,17 @@ def _fmt(v, kind: str) -> str:
 def _change(a, b, kind: str) -> str:
     if a is None or b is None:
         return "n/a"
+    # whole numbers, with one decimal for moves under 1 so small changes don't round to zero
+    def num(x: float) -> str:
+        if round(x, 1) == 0:
+            return "0"
+        return f"{x:+.1f}" if abs(x) < 1 else f"{x:+.0f}"
+
     if kind == "rate":
-        d = b - a
-        return "flat" if abs(d) < 1 else f"{d:+.0f} pts"
+        return f"{num(b - a)} pts"
     if a == 0:
-        return "flat" if b == 0 else "new"
-    pct = (b / a - 1) * 100
-    return "flat" if abs(pct) < 1.5 else f"{pct:+.0f}%"
+        return "0%" if b == 0 else "new"
+    return f"{num((b / a - 1) * 100)}%"
 
 
 def _short(window: str) -> str:
