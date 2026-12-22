@@ -10,6 +10,8 @@ the numbers themselves never pass through the model.
 """
 from __future__ import annotations
 
+import csv
+import io
 import re
 from datetime import date
 from typing import Callable
@@ -64,6 +66,24 @@ def _change(a, b, kind: str) -> str:
     return f"{num((b / a - 1) * 100)}%"
 
 
+def _exact_change(a, b, kind: str) -> dict:
+    """Unrounded change for the CSV download (2 decimals)."""
+    if a is None or b is None:
+        return {"change": None, "change_unit": ""}
+    if kind == "rate":
+        return {"change": round(b - a, 2), "change_unit": "pts"}
+    return {"change": round((b / a - 1) * 100, 2) if a else None, "change_unit": "%"}
+
+
+def to_csv(rows: list[dict]) -> str:
+    buf = io.StringIO()
+    if rows:
+        w = csv.DictWriter(buf, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    return buf.getvalue()
+
+
 def _short(window: str) -> str:
     """'2026-11-13 to 2026-11-19' -> 'Nov 13 to 19'."""
     a, b = (date.fromisoformat(x.strip()) for x in window.split(" to "))
@@ -100,7 +120,7 @@ def build_table(call_tool: Callable[[str, dict], dict], publisher: str, around: 
             cache[by] = call_tool("get_bid_funnel", args)
         return cache[by]
 
-    rows = []
+    rows, raw = [], []
     for name in metrics:
         group, m = _split_metric(name)
         field, kind, label = METRICS[m]
@@ -114,6 +134,7 @@ def build_table(call_tool: Callable[[str, dict], dict], publisher: str, around: 
             f = funnel("dsp")
             a, b = f["total"]["before"][field], f["total"]["after"][field]
         rows.append(f"| {label} | {_fmt(a, kind)} | {_fmt(b, kind)} | {_change(a, b, kind)} |")
+        raw.append({"metric": label, "before": a, "after": b, **_exact_change(a, b, kind)})
 
     f = funnel("dsp")
     if report:
@@ -122,7 +143,9 @@ def build_table(call_tool: Callable[[str, dict], dict], publisher: str, around: 
         head = "| Daily average | Week before | Week after | Change |" if days == 7 else \
                f"| Daily average | {days} days before | {days} days after | Change |"
     source = f"*Pulled from the data: {_short(f['before_window'])} vs {_short(f['after_window'])}.*"
-    return "\n".join([head, "|---|---:|---:|---:|", *rows]) + "\n\n" + source
+    for r in raw:
+        r.update(publisher=f["publisher"], before_window=f["before_window"], after_window=f["after_window"])
+    return "\n".join([head, "|---|---:|---:|---:|", *rows]) + "\n\n" + source, raw
 
 
 def _short_date(d: str) -> str:
@@ -135,7 +158,13 @@ def build_portfolio(call_tool: Callable[[str, dict], dict], days: int) -> str:
     pubs = data["publishers"]
     split = [p for p in pubs if p["shift_dates"] or (p["gap_vs_market_pts"] or 0) <= SPLIT_PTS]
     rest = [p for p in pubs if p not in split]
-    rows = []
+    rows, raw = [], []
+    for p in pubs:
+        raw.append({"publisher": p["name"], "prior_avg_daily_revenue": p["avg_daily_revenue_prior"],
+                    "last_avg_daily_revenue": p["avg_daily_revenue_last"], "change_pct": p["change_pct"],
+                    "gap_vs_market_pts": p["gap_vs_market_pts"],
+                    "split_dates": " ".join(s["date"] for s in p["shift_dates"]),
+                    "prior_window": data["prior_window"], "last_window": data["last_window"]})
     for p in split:
         dates = ", ".join(_short_date(s["date"]) for s in p["shift_dates"]) or "gradual"
         rows.append(f"| {p['name']} | {_fmt(p['avg_daily_revenue_prior'], 'money')} | "
@@ -150,7 +179,7 @@ def build_portfolio(call_tool: Callable[[str, dict], dict], days: int) -> str:
     m = data["market_median_change_pct"]
     source = (f"*Pulled from the data: {_short(data['prior_window'])} vs {_short(data['last_window'])}. "
               f"Market median change: {m:+.0f}%.*" if m is not None else "")
-    return "\n".join([head, "|---|---:|---:|---:|---|", *rows]) + "\n\n" + source
+    return "\n".join([head, "|---|---:|---:|---:|---|", *rows]) + "\n\n" + source, raw
 
 
 def extract_charts(text: str) -> tuple[str, list[tuple[str, int]]]:
@@ -165,18 +194,32 @@ def extract_charts(text: str) -> tuple[str, list[tuple[str, int]]]:
 
 def render_markers(text: str, call_tool: Callable[[str, dict], dict]) -> str:
     """Replace each TABLE:/REPORT:/PORTFOLIO: line with a table built from the data (or drop it on error)."""
+    return render_markers_with_data(text, call_tool)[0]
+
+
+def render_markers_with_data(text: str, call_tool: Callable[[str, dict], dict]) -> tuple[str, list[dict]]:
+    """Like render_markers, plus the exact numbers behind each table:
+    [{"name": "...", "csv": "..."}] for download buttons."""
+    downloads = []
+
+    def keep(md_raw: tuple[str, list[dict]], name: str) -> str:
+        md, raw = md_raw
+        downloads.append({"name": name, "csv": to_csv(raw)})
+        return "\n" + md + "\n"
+
     def repl(match: re.Match) -> str:
         kind, body = match.group(1), match.group(2)
         try:
             parts = [p.strip() for p in body.split("|")]
             if kind == "PORTFOLIO":
                 days = int(re.sub(r"\D", "", parts[0]) or 30)
-                return "\n" + build_portfolio(call_tool, days) + "\n"
+                return keep(build_portfolio(call_tool, days), f"publisher_trends_{days}d")
             if kind == "REPORT":
                 days = int(re.sub(r"\D", "", parts[1]) or 7) if len(parts) > 1 else 7
-                return "\n" + build_table(call_tool, parts[0], None, days, REPORT_METRICS, report=True) + "\n"
+                return keep(build_table(call_tool, parts[0], None, days, REPORT_METRICS, report=True),
+                            f"report_{parts[0]}_{days}d")
             metrics = [m for m in re.split(r",\s*", parts[2]) if m]
-            return "\n" + build_table(call_tool, parts[0], parts[1], 7, metrics) + "\n"
+            return keep(build_table(call_tool, parts[0], parts[1], 7, metrics), f"diagnosis_{parts[0]}_{parts[1]}")
         except Exception:  # noqa: BLE001  a bad marker should never break the answer
             return ""
-    return re.sub(r"\n{3,}", "\n\n", MARKER.sub(repl, text)).strip()
+    return re.sub(r"\n{3,}", "\n\n", MARKER.sub(repl, text)).strip(), downloads

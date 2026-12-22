@@ -126,7 +126,7 @@ def revenue_trend(publisher: str, days: int = 30) -> dict:
         "change_vs_prior_pct": _pct(prev.sum(), cur.sum()),
         "avg_daily_revenue": round(cur.mean(), 0),
         "weekly_revenue": {str(k.date()): v for k, v in weekly.items()},
-        "daily_revenue": {str(k.date()): round(v, 0) for k, v in cur.items()},
+        "daily_revenue": {str(k.date()): round(v, 2) for k, v in cur.items()},
         "note": "Use find_revenue_shifts to locate the date of a drop and compare_to_market to rule out seasonality.",
     }
 
@@ -261,8 +261,8 @@ def portfolio_trends(days: int = 30) -> dict:
         shifts = [s for s in find_revenue_shifts(pid)["publisher_specific_shifts"]
                   if pd.Timestamp(s["date"]) >= prev_lo]
         rows.append({"publisher_id": pid, "name": p["name"], "vertical": p["vertical"],
-                     "avg_daily_revenue_prior": round(float(prev), 0),
-                     "avg_daily_revenue_last": round(float(cur), 0),
+                     "avg_daily_revenue_prior": round(float(prev), 2),
+                     "avg_daily_revenue_last": round(float(cur), 2),
                      "change_pct": _pct(prev, cur), "shift_dates": shifts})
     changes = sorted(r["change_pct"] for r in rows if r["change_pct"] is not None)
     median = changes[len(changes) // 2] if changes else None
@@ -327,7 +327,7 @@ def _funnel_summary(df: pd.DataFrame, n_days: int) -> dict:
         "avg_daily_bids": int(bids / n_days),
         "avg_daily_wins": int(wins / n_days),
         "avg_daily_impressions": int(imps / n_days),
-        "avg_daily_revenue": round(rev / n_days, 0),
+        "avg_daily_revenue": round(rev / n_days, 2),
         "bid_rate_pct": round(bids / sent * 100, 2) if sent else None,
         "win_rate_pct": round(wins / bids * 100, 2) if bids else None,
         "ecpm": round(rev / imps * 1000, 2) if imps else None,

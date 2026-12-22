@@ -24,7 +24,7 @@ import streamlit as st
 from datetime import date
 
 from prompts import SYSTEM_PROMPT
-from tables import extract_charts, render_markers  # tables and charts are built from the data, not the model
+from tables import extract_charts, render_markers_with_data, to_csv  # tables and charts are built from the data, not the model
 from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
@@ -32,7 +32,7 @@ load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 MODEL = "claude-sonnet-5-5"
 MCP_BETA = "mcp-client-2025-11-20"
 MAX_QUESTIONS = 12  # per browser session
-CHART_VERSION = 5  # bump to refresh cached chart data after changing what charts include
+CHART_VERSION = 6  # bump to refresh cached chart data after changing what charts include
 DATA_AS_OF = "Dec 21, 2026"  # last day in the synthetic data (data/generate_data.py AS_OF)
 LINKEDIN_URL = "https://www.linkedin.com/in/ericshia/"
 ROLLOUT_URL = "https://github.com/ericsheuh/ssp-diagnostic-agent/blob/main/docs/ROLLOUT_PLAN.md"
@@ -223,7 +223,7 @@ def count_daily_question() -> None:
 # ---------------------------------------------------------------------------
 # AI agent (Claude API + MCP connector)
 # ---------------------------------------------------------------------------
-def ask_agent(question: str) -> tuple[str, list[str], list[dict]]:
+def ask_agent(question: str) -> tuple[str, list[str], list[dict], list[dict]]:
     import anthropic
 
     client = anthropic.Anthropic(api_key=API_KEY)
@@ -238,14 +238,14 @@ def ask_agent(question: str) -> tuple[str, list[str], list[dict]]:
     tools = [b.name for b in resp.content if b.type == "mcp_tool_use"]
     text = "\n".join(b.text for b in resp.content if b.type == "text").strip()
     text, chart_specs = extract_charts(text)  # CHART: lines -> charts drawn from the data
-    text = render_markers(text, call_tool)      # TABLE:/REPORT:/PORTFOLIO: lines -> tables from the data
+    text, downloads = render_markers_with_data(text, call_tool)  # marker lines -> tables (and exact CSVs)
     charts = []
     for pub, days in chart_specs:
         try:
             charts.append(revenue_chart(pub, days))
         except Exception:  # noqa: BLE001  a bad chart request shouldn't break the answer
             pass
-    return text or "No answer returned.", tools, charts
+    return text or "No answer returned.", tools, charts, downloads
 
 
 def period_summary(current: float, prior: float, days: int) -> str:
@@ -287,10 +287,23 @@ def revenue_chart(publisher: str, days: int = 30) -> dict:
         }
     return {"daily": {k.strftime("%Y-%m-%d"): v for k, v in daily.items()},
             "summary": period_summary(daily.sum(), history.iloc[:-days].sum(), days),
-            "shifts": [x["date"] for x in shifts], "notes": notes, "caption": caption}
+            "shifts": [x["date"] for x in shifts], "notes": notes, "caption": caption,
+            "name": f"revenue_{publisher.replace(' ', '_').lower()}_{days}d"}
 
 
-def draw_chart(chart: dict, height: int = 240) -> None:
+def download_link(name: str, csv_text: str, key: str) -> None:
+    st.download_button("Download data (CSV)", csv_text, file_name=f"{name}.csv", mime="text/csv",
+                       key=key, type="tertiary", icon=":material/download:")
+
+
+def chart_csv(chart: dict) -> str:
+    notes = chart.get("notes") or {}
+    return to_csv([{"date": d, "revenue": round(v, 2), "split_from_market": "yes" if d in notes else "",
+                    "reason": notes.get(d, {}).get("reason", ""), "logged_change": notes.get(d, {}).get("what", "")}
+                   for d, v in chart["daily"].items()])
+
+
+def draw_chart(chart: dict, height: int = 240, key: str = "chart") -> None:
     import altair as alt
     df = pd.DataFrame({"date": pd.to_datetime(list(chart["daily"])), "revenue": list(chart["daily"].values())})
     shifts = set(pd.to_datetime(chart["shifts"]))
@@ -335,6 +348,7 @@ def draw_chart(chart: dict, height: int = 240) -> None:
                    f'<sup class="term-q">?</sup><span class="term-tip">{SPLIT_DEF}</span></span>')
     st.markdown(f'<div class="chart-legend">{legend}</div>', unsafe_allow_html=True)
     st.caption(chart["caption"])
+    download_link(chart.get("name", "revenue"), chart_csv(chart), key=f"dl_{key}")
 
 
 @st.cache_data(ttl=900, show_spinner=False)
@@ -400,7 +414,8 @@ def overview_chart_panel(df: pd.DataFrame, height: int = 220) -> None:
                      help=ask if unlocked else "Unlock the AI agent first (enter the passcode under the AI Agent panel)."):
             st.session_state.pending_q = ask
     chart = overview_chart(pub, 7 if period == "7 days" else 30)
-    draw_chart(chart, height)
+    chart = {**chart, "name": f"revenue_{(pub or 'all_publishers').replace(' ', '_').lower()}_{period.split()[0]}d"}
+    draw_chart(chart, height, key="overview")
 
 
 # ---------------------------------------------------------------------------
@@ -600,11 +615,13 @@ def agent_panel(df: pd.DataFrame) -> None:
                 st.markdown(sample["question"])
             with st.chat_message("assistant"):
                 st.markdown(sample["answer"])
-        for m in st.session_state.chat:
+        for idx, m in enumerate(st.session_state.chat):
             with st.chat_message(m["role"]):
                 st.markdown(m["content"])
-                for chart in m.get("charts") or []:
-                    draw_chart(chart)
+                for j, d in enumerate(m.get("downloads") or []):
+                    download_link(d["name"], d["csv"], key=f"dl_t_{idx}_{j}")
+                for j, chart in enumerate(m.get("charts") or []):
+                    draw_chart(chart, key=f"c_{idx}_{j}")
 
     # preset prompts: small chips above the chat bar
     clicked = None
@@ -653,14 +670,18 @@ def agent_panel(df: pd.DataFrame) -> None:
             with st.chat_message("assistant"):
                 with st.spinner("The agent is checking the data (about 20 seconds)..."):
                     try:
-                        answer, tools, charts = ask_agent(question)
+                        answer, tools, charts, downloads = ask_agent(question)
                     except Exception as e:  # noqa: BLE001
-                        answer, tools, charts = f"Something went wrong: {e}", [], []
+                        answer, tools, charts, downloads = f"Something went wrong: {e}", [], [], []
                 st.markdown(answer)
-                for chart in charts:
-                    draw_chart(chart)
+                idx = len(st.session_state.chat) + 1  # index this answer will have in the history
+                for j, d in enumerate(downloads):
+                    download_link(d["name"], d["csv"], key=f"dl_t_{idx}_{j}")
+                for j, chart in enumerate(charts):
+                    draw_chart(chart, key=f"c_{idx}_{j}")
         st.session_state.chat += [{"role": "user", "content": question},
-                                  {"role": "assistant", "content": answer, "tools": tools, "charts": charts}]
+                                  {"role": "assistant", "content": answer, "tools": tools, "charts": charts,
+                                   "downloads": downloads}]
     show_counter()
 
 
