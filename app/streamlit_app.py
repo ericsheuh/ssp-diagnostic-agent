@@ -35,7 +35,8 @@ MAX_QUESTIONS = 12  # per browser session
 CHART_VERSION = 6  # bump to refresh cached chart data after changing what charts include
 DATA_AS_OF = "Dec 21, 2026"  # last day in the synthetic data (data/generate_data.py AS_OF)
 LINKEDIN_URL = "https://www.linkedin.com/in/ericshia/"
-ROLLOUT_URL = "https://github.com/ericsheuh/ssp-diagnostic-agent/blob/main/docs/ROLLOUT_PLAN.md"
+GITHUB_URL = "https://github.com/ericsheuh/ssp-diagnostic-agent"
+ROLLOUT_URL = f"{GITHUB_URL}/blob/main/docs/ROLLOUT_PLAN.md"
 SSP_OPTIONS = {"Index Exchange": "indexexchange.com", "PubMatic": "pubmatic.com",
                "Magnite": "rubiconproject.com", "OpenX": "openx.com"}
 EXAMPLES = [("nytimes.com", "PubMatic"), ("cnn.com", "Index Exchange"), ("espn.com", "Magnite")]
@@ -427,7 +428,19 @@ CSS = """
 html, body, .stApp div, .stApp p, .stApp li, .stApp label, .stApp input, .stApp textarea,
 .stApp button, .stApp code, .stApp td, .stApp th, .stApp a { font-family: 'JetBrains Mono', Menlo, Consolas, monospace; }
 .stApp { background: #0e1116; }
-.block-container { padding-top: 3rem; max-width: 1360px; }
+.block-container { padding-top: 3rem; padding-bottom: 4.5rem; max-width: 1360px; }
+/* footer: a status bar pinned to the bottom, same cells as the other two agents */
+.db-footer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 100; display: flex; background: #11161d;
+  border-top: 1px solid #2a313c; font-size: 12px; line-height: 1.4; color: #8b949e; white-space: nowrap; }
+.db-footer .cell { padding: 7px 14px; border-right: 1px solid #2a313c; }
+.db-footer .cell:last-child { border-right: none; }
+.db-footer .grow { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.db-footer b { color: #c9d1d9; font-weight: 600; }
+.db-footer a { color: #79c0ff; text-decoration: none; }
+.db-footer a:hover, .db-footer a:focus-visible { text-decoration: underline; }
+@media (max-width: 900px) { .db-footer .wide { display: none; } .db-footer .cell { padding: 7px 10px; } }
+@media (max-width: 480px) { .db-footer { font-size: 11px; } .db-footer .cell { padding: 7px 0; flex: 1 1 auto;
+  text-align: center; } }
 .stApp p, .stApp li { font-size: 13.5px; line-height: 1.6; }
 /* title */
 .db-titlebar { border: 1px solid #2a313c; background: #11161d; padding: 8px 14px;
@@ -751,9 +764,20 @@ def real_domain_tab() -> None:
 # ---------------------------------------------------------------------------
 # App
 # ---------------------------------------------------------------------------
+FOOTER = (
+    '<div class="db-footer">'
+    '<span class="cell">Built by <b>Eric Shia</b></span>'
+    f'<span class="cell"><a href="{LINKEDIN_URL}" target="_blank">LinkedIn</a></span>'
+    f'<span class="cell"><a href="{GITHUB_URL}" target="_blank">GitHub</a></span>'
+    f'<span class="cell"><a href="{GITHUB_URL}#readme" target="_blank">How it works</a></span>'
+    '<span class="cell grow wide">A portfolio project in Python, MCP, Streamlit and Claude</span>'
+    '</div>')
+
+
 def main():
     st.set_page_config(page_title="SSP Diagnostic Agent", layout="wide")
     st.markdown(CSS, unsafe_allow_html=True)
+    st.markdown(FOOTER, unsafe_allow_html=True)  # pinned, so it shows while the server wakes up too
     for k, v in (("chat", []), ("unlocked", False), ("asked", 0)):
         st.session_state.setdefault(k, v)
 
