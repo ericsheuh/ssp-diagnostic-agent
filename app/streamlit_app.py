@@ -35,6 +35,7 @@ MAX_QUESTIONS = 12  # per browser session
 CHART_VERSION = 6  # bump to refresh cached chart data after changing what charts include
 DATA_AS_OF = "Dec 21, 2026"  # last day in the synthetic data (data/generate_data.py AS_OF)
 LINKEDIN_URL = "https://www.linkedin.com/in/ericshia/"
+SITE_URL = "https://ericshia.com"
 GITHUB_URL = "https://github.com/ericsheuh/ssp-diagnostic-agent"
 ROLLOUT_URL = f"{GITHUB_URL}/blob/main/docs/ROLLOUT_PLAN.md"
 SSP_OPTIONS = {"Index Exchange": "indexexchange.com", "PubMatic": "pubmatic.com",
@@ -435,7 +436,7 @@ html, body, .stApp div, .stApp p, .stApp li, .stApp label, .stApp input, .stApp 
 .db-footer .cell { padding: 7px 14px; border-right: 1px solid #2a313c; }
 .db-footer .cell:last-child { border-right: none; }
 .db-footer .grow { flex: 1; overflow: hidden; text-overflow: ellipsis; }
-.db-footer b { color: #c9d1d9; font-weight: 600; }
+.db-footer b { font-weight: 600; }
 .db-footer a { color: #79c0ff; text-decoration: none; }
 .db-footer a:hover, .db-footer a:focus-visible { text-decoration: underline; }
 @media (max-width: 900px) { .db-footer .wide { display: none; } .db-footer .cell { padding: 7px 10px; } }
@@ -766,7 +767,7 @@ def real_domain_tab() -> None:
 # ---------------------------------------------------------------------------
 FOOTER = (
     '<div class="db-footer">'
-    '<span class="cell">Built by <b>Eric Shia</b></span>'
+    f'<span class="cell">Built by <a href="{SITE_URL}" target="_blank"><b>Eric Shia</b></a></span>'
     f'<span class="cell"><a href="{LINKEDIN_URL}" target="_blank">LinkedIn</a></span>'
     f'<span class="cell"><a href="{GITHUB_URL}" target="_blank">GitHub</a></span>'
     f'<span class="cell"><a href="{GITHUB_URL}#readme" target="_blank">How it works</a></span>'
